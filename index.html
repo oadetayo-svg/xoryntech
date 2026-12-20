@@ -360,8 +360,155 @@ legend{font-weight:600;font-size:.95rem;margin-bottom:6px;padding:0}
 }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<style id="liquid-theme">
+/* ===== Liquid theme ===== */
+:root{
+  --glass:rgba(255,255,255,.60); --glass-soft:rgba(255,244,236,.55); --glass-strong:rgba(255,255,255,.78);
+  --glass-line:rgba(255,255,255,.65);
+  --flow:linear-gradient(120deg,#e2621c,#b8400f 30%,#7a1506 55%,#c9501a 80%,#e2621c);
+}
+:root[data-theme="dark"]{
+  --glass:rgba(34,22,16,.58); --glass-soft:rgba(30,19,14,.5); --glass-strong:rgba(32,21,15,.8);
+  --glass-line:rgba(255,190,150,.14);
+}
+body{background:transparent}
+
+/* moving liquid background */
+.liquid{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.liquid i{position:absolute;display:block;left:var(--x);top:var(--y);width:var(--s);aspect-ratio:1;
+  background:radial-gradient(circle at 30% 30%,var(--c1),var(--c2));filter:blur(46px);opacity:.5;
+  border-radius:42% 58% 63% 37%/45% 38% 62% 55%;will-change:transform,border-radius;
+  animation:lq-morph var(--m) ease-in-out infinite alternate,lq-drift var(--d) ease-in-out infinite alternate}
+:root[data-theme="dark"] .liquid i{opacity:.34}
+.liquid .ptr{position:absolute;left:0;top:0;width:340px;height:340px;margin:-170px 0 0 -170px;border-radius:50%;
+  background:radial-gradient(circle,rgba(226,98,28,.30),transparent 68%);filter:blur(10px);opacity:0;transition:opacity .5s;will-change:transform}
+.liquid .ptr.on{opacity:1}
+@keyframes lq-morph{
+  0%{border-radius:42% 58% 63% 37%/45% 38% 62% 55%}
+  50%{border-radius:63% 37% 38% 62%/58% 62% 38% 42%}
+  100%{border-radius:38% 62% 52% 48%/38% 55% 45% 62%}}
+@keyframes lq-drift{
+  0%{transform:translate(0,0) rotate(0) scale(1)}
+  50%{transform:translate(9vw,-7vh) rotate(90deg) scale(1.15)}
+  100%{transform:translate(-7vw,9vh) rotate(180deg) scale(.92)}}
+
+/* let the liquid show through the page */
+.hero,.phead{background:transparent}
+.soft,.strip{background:var(--glass-soft);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3)}
+.card:not(.s1),.panel,.sum,.story,.calc-cta,.est,#contact-form,details,.division{
+  background:var(--glass);border-color:var(--glass-line);
+  backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);
+  box-shadow:0 18px 50px -26px rgba(122,21,6,.35),inset 0 1px 0 var(--glass-line)}
+.opt-body,.info a.row,.info div.row,.chip,.pill,.qty,.btn-ghost,.theme,.menu-btn,.install{background:var(--glass);border-color:var(--glass-line)}
+.chip,.pill{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+header.scrolled{background:var(--hdr);backdrop-filter:saturate(1.8) blur(20px);-webkit-backdrop-filter:saturate(1.8) blur(20px)}
+@media (max-width:1200px){nav{background:var(--glass-strong);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}}
+input,textarea{background:rgba(255,247,242,.6)}
+:root[data-theme="dark"] input,:root[data-theme="dark"] textarea{background:rgba(255,255,255,.05)}
+
+/* flowing gradients */
+.btn-primary,.card.s1,.gal,.sh .n,.ipop-icon{background-image:var(--flow);background-size:300% 100%;animation:lq-flow 12s linear infinite}
+.gtext{background-image:var(--flow);background-size:300% 100%;animation:lq-flow 10s linear infinite}
+@keyframes lq-flow{to{background-position:-300% 0}}
+
+/* morphing blob shapes */
+.stage .disc{animation:lq-morph 14s ease-in-out infinite alternate}
+.chip.a{animation:lq-bob 6s ease-in-out infinite}
+.chip.b{animation:lq-bob 7s ease-in-out -2s infinite}
+.chip.c{animation:lq-bob 8s ease-in-out -4s infinite}
+@keyframes lq-bob{50%{transform:translateY(-10px)}}
+.card:hover,.panel:hover{border-color:var(--hov)}
+
+/* ripple on buttons */
+.btn{position:relative;overflow:hidden}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.5);transform:scale(0);animation:lq-rip .75s ease-out forwards;pointer-events:none}
+.btn-ghost .ripple{background:rgba(217,88,26,.25)}
+@keyframes lq-rip{to{transform:scale(1);opacity:0}}
+
+/* whatsapp pulse */
+.wa::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #25a853;animation:lq-ping 2.4s ease-out infinite}
+@keyframes lq-ping{from{transform:scale(1);opacity:.7}to{transform:scale(1.7);opacity:0}}
+
+/* wavy footer edge */
+footer{position:relative;margin-top:70px;background-image:linear-gradient(180deg,#e2621c 0%,#b8400f 45%,#7a1506 100%)}
+footer::before,footer::after{content:"";position:absolute;left:0;right:0;pointer-events:none;background-repeat:repeat-x}
+footer::before{top:-39px;height:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 20Q150 0 300 20T600 20T900 20T1200 20V40H0Z' fill='%23e2621c'/%3E%3C/svg%3E");background-size:1200px 40px;animation:lq-wave 16s linear infinite}
+footer::after{top:-30px;height:32px;opacity:.38;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 20Q150 0 300 20T600 20T900 20T1200 20V40H0Z' fill='%23e2621c'/%3E%3C/svg%3E");background-size:900px 32px;animation:lq-wave2 11s linear infinite}
+@keyframes lq-wave{to{background-position-x:-1200px}}
+@keyframes lq-wave2{to{background-position-x:900px}}
+
+/* install pop-up */
+.ipop{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgba(26,10,4,.5);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+.ipop.show{opacity:1;visibility:visible}
+.ipop-card{position:relative;isolation:isolate;overflow:hidden;width:min(440px,100%);text-align:center;padding:38px 28px 26px;border-radius:34px;
+  background:var(--glass-strong);border:1px solid var(--glass-line);box-shadow:0 40px 90px -30px rgba(122,21,6,.6),inset 0 1px 0 var(--glass-line);
+  backdrop-filter:blur(24px) saturate(1.5);-webkit-backdrop-filter:blur(24px) saturate(1.5);
+  transform:translateY(34px) scale(.93);transition:transform .6s cubic-bezier(.2,1.25,.4,1)}
+.ipop.show .ipop-card{transform:none}
+.ipop-card>i{position:absolute;z-index:-1;width:240px;aspect-ratio:1;filter:blur(36px);opacity:.55;
+  background:radial-gradient(circle at 30% 30%,#ff9a52,#e2621c);animation:lq-morph 9s ease-in-out infinite alternate,lq-drift 14s ease-in-out infinite alternate}
+.ipop-card>i:nth-of-type(1){left:-90px;top:-100px}
+.ipop-card>i:nth-of-type(2){right:-100px;bottom:-110px;background:radial-gradient(circle at 30% 30%,#ffb88a,#b8400f);animation-delay:-4s}
+.ipop-x{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;border:1px solid var(--glass-line);background:var(--glass);color:var(--ink);cursor:pointer;font-size:1.3rem;line-height:1;display:grid;place-items:center}
+.ipop-x:hover{border-color:var(--brand)}
+.ipop-icon{width:92px;height:92px;margin:0 auto 20px;display:grid;place-items:center;background-color:var(--brand);
+  border-radius:42% 58% 63% 37%/45% 38% 62% 55%;box-shadow:0 22px 44px -14px rgba(184,64,15,.65);
+  animation:lq-flow 12s linear infinite,lq-morph 7s ease-in-out infinite alternate}
+.ipop-icon svg{width:50px;height:40px;--lf:#fff}
+.ipop h3{font-size:1.75rem}
+.ipop p{color:var(--mute);margin-top:10px}
+.ipop ul{list-style:none;padding:0;margin:20px 0 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ipop li{padding:7px 14px;border-radius:999px;background:var(--tint);color:var(--brand-2);font-size:.86rem;font-weight:600}
+.ipop-steps{display:none;margin-top:18px;padding:14px 16px;border-radius:16px;background:var(--soft);border:1px solid var(--line);text-align:left;font-size:.93rem;color:var(--ink)}
+.ipop-steps.show{display:block}
+.ipop-steps ol{margin:6px 0 0;padding-left:20px;color:var(--mute)}
+.ipop-act{display:grid;gap:10px;margin-top:24px}
+.ipop-act .btn{width:100%}
+
+/* glass-liquid theme switch */
+.theme{position:relative;display:block;width:60px;height:32px;padding:0;border-radius:999px;cursor:pointer;
+  background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.22)),rgba(226,98,28,.16);
+  border:1px solid rgba(255,255,255,.75);
+  box-shadow:inset 0 2px 5px rgba(184,64,15,.22),inset 0 -1px 1px rgba(255,255,255,.7),0 6px 16px -8px rgba(122,21,6,.45);
+  backdrop-filter:blur(12px) saturate(1.5);-webkit-backdrop-filter:blur(12px) saturate(1.5);
+  transition:background .5s,border-color .5s,box-shadow .5s}
+.theme:hover{border-color:rgba(255,255,255,.95);transform:none}
+.theme::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;
+  background:radial-gradient(circle at 32% 26%,#fff 0,#ffe6d3 45%,#f39a5b 100%);
+  box-shadow:0 4px 10px -2px rgba(184,64,15,.55),inset 0 -2px 4px rgba(184,64,15,.25),inset 0 1px 2px #fff;
+  transition:transform .55s cubic-bezier(.3,1.55,.5,1),width .3s,background .5s,box-shadow .5s}
+.theme:active::after{width:31px}
+.theme svg{position:absolute;top:50%;width:14px;height:14px;margin-top:-7px;z-index:1;opacity:1;transform:none;grid-area:auto;
+  transition:color .4s,opacity .4s,transform .5s cubic-bezier(.3,1.55,.5,1)}
+.theme .sun{left:9px;color:#b8400f;opacity:1;transform:none}
+.theme .moon{right:9px;color:#a08577;opacity:.75}
+:root[data-theme="dark"] .theme{
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03)),rgba(255,140,80,.1);
+  border-color:rgba(255,190,150,.28);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.55),inset 0 -1px 1px rgba(255,190,150,.12),0 6px 18px -8px rgba(0,0,0,.7)}
+:root[data-theme="dark"] .theme::after{transform:translateX(28px);
+  background:radial-gradient(circle at 32% 26%,#7b5240 0,#3a241a 55%,#1c110c 100%);
+  box-shadow:0 4px 10px -2px rgba(0,0,0,.7),inset 0 1px 2px rgba(255,200,170,.4)}
+:root[data-theme="dark"] .theme:active::after{transform:translateX(21px);width:31px}
+:root[data-theme="dark"] .theme .sun{color:#a08577;opacity:.7;transform:none}
+:root[data-theme="dark"] .theme .moon{color:#ffd9bf;opacity:1;transform:none}
+
+/* calculator lives on its own page view */
+#calculator{display:none}
+body.view-calc #calculator{display:block}
+body.view-calc main>:not(#calculator){display:none}
+#calculator .phead{padding-top:clamp(28px,4vw,48px)}
+.back{display:flex;width:fit-content;align-items:center;gap:8px;margin-bottom:22px;padding:8px 16px 8px 12px;border-radius:999px;text-decoration:none;font-weight:600;font-size:.93rem;color:var(--brand-2);
+  background:var(--glass);border:1px solid var(--glass-line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .25s,border-color .25s}
+.back:hover{border-color:var(--brand);transform:translateX(-3px)}
+.back svg{width:18px;height:18px}
+@media (max-width:480px){.ipop{align-items:end;padding:12px}.ipop-card{border-radius:30px}}
+</style>
 </head>
 <body>
+<div class="liquid" aria-hidden="true"><i style="--x:-10vw;--y:-8vh;--s:52vw;--c1:#ffb27a;--c2:#e2621c;--m:19s;--d:26s;animation-delay:-0s"></i><i style="--x:55vw;--y:4vh;--s:46vw;--c1:#ff8e52;--c2:#b8400f;--m:23s;--d:31s;animation-delay:-3s"></i><i style="--x:8vw;--y:52vh;--s:50vw;--c1:#ffd2b0;--c2:#ff7a3a;--m:21s;--d:28s;animation-delay:-6s"></i><i style="--x:62vw;--y:58vh;--s:44vw;--c1:#e2621c;--c2:#7a1506;--m:25s;--d:34s;animation-delay:-9s"></i><i style="--x:34vw;--y:28vh;--s:34vw;--c1:#ffc9a0;--c2:#f0883f;--m:17s;--d:24s;animation-delay:-12s"></i><b class="ptr"></b></div>
+
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="xrg" x1="0.2" y1="0" x2="0.5" y2="1"><stop offset="0" stop-color="#dc5b1a"/><stop offset="1" stop-color="#7a1506"/></linearGradient><symbol id="xr" viewBox="0 0 991 784"><path fill-rule="evenodd" style="fill:var(--lf,url(#xrg))" d="M10 0 21 19 251 378 251 382 0 783 175 783 184 781 195 775 207 763 215 752 348 521 350 522 350 783 531 783 532 782 532 494 533 493 594 494 607 498 616 504 624 512 633 525 762 752 768 760 782 772 797 779 818 783 990 783 819 503 811 493 795 477 781 466 764 456 767 453 791 443 821 425 846 405 862 389 878 369 896 339 905 318 915 283 919 255 919 210 915 181 910 161 900 134 892 118 883 104 873 91 845 64 815 44 781 28 741 15 690 5 649 1 626 1 625 0 350 0 350 216 349 217 336 197 231 18 218 5 211 2 199 0ZM601 77 629 77 660 83 677 89 695 98 720 116 741 138 754 157 763 175 769 192 775 224 775 251 772 271 768 286 757 312 738 340 717 361 694 377 678 385 658 392 632 397 597 397 568 391 541 380 515 363 489 337 472 311 461 284 455 255 455 243 454 242 455 219 462 187 475 158 491 135 513 113 540 95 566 84 581 80Z"/></symbol></defs></svg>
 
 <header id="top">
@@ -445,9 +592,112 @@ legend{font-weight:600;font-size:.95rem;margin-bottom:6px;padding:0}
     </div>
   </section>
 
-  <section id="calculator" style="padding:0">
+  <section id="pricing" style="padding-top:0">
+    <div class="wrap">
+      <div class="calc-cta rv">
+        <div>
+          <h2>Know your price before you message us</h2>
+          <p>Pick a design, choose a quality level and add any extras. Your estimate updates as you go, and you can download the quote as a PDF or send it to us on WhatsApp.</p>
+          <a class="btn btn-primary" href="#calculator">Open the price calculator
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
+          </a>
+        </div>
+        <div class="est" aria-hidden="true">
+          <small>Example estimate</small>
+          <div class="line"><span>Logo Design, Professional</span><span>&#8358;15,000</span></div>
+          <div class="line"><span>Editable source file</span><span>&#8358;3,000</span></div>
+          <div class="tot"><span>Estimated total</span><b class="gtext">&#8358;18,000</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  </section>
+
+  <section id="gallery" style="padding-top:0">
+    <div class="wrap">
+      <div class="gal rv">
+        <div>
+          <h2>See our work</h2>
+          <p>Logos, flyers, branding and more. Browse our gallery on Pinterest to see what we've designed.</p>
+          <div class="side" style="margin-top:30px">
+            <a class="btn" href="https://pin.it/hbd2Kmt99" target="_blank" rel="noopener">View our gallery on Pinterest
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="tiles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="soft">
+    <div class="wrap">
+      <div class="about">
+        <div class="photo rv"><img src="about.jpg" alt="Nexoryn Tech founder, with the Nexoryn Tech logo and the line Precision in Design and Code" width="760" height="950" loading="lazy" onerror="this.closest('.about').classList.add('nophoto')"></div>
+        <div class="rv">
+          <h2>About the founder and our mission</h2>
+          <p class="lead">Nexoryn Tech was founded by <strong>Adetayo Olamide</strong>, a student of Environmental Toxicology at the Federal University Oye Ekiti (FUOYE). He also founded <strong>Tech Spire Academy (TSA)</strong>, which empowers people ready to dive into tech.</p>
+          <p style="margin-top:14px">His scientific background shapes the brand: precision, ethical practice and solutions that consider both people and the environment.</p>
+          <ul class="ticks">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>High-quality graphic design, branding and tech solutions</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>Innovation that supports sustainability and responsible development</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>Creativity and technology working together on real-world problems</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>Accessible, professional services for youth, startups and organizations</li>
+          </ul>
+        </div>
+      </div>
+      <div class="story rv">
+        <h3>From Spark Tech to <span class="gtext">Nexoryn Tech</span></h3>
+        <p>The brand launched as Spark Tech and became Nexoryn Tech to reflect its growth, wider scope and future-focused direction. The name changed; the values of creativity, reliability and excellence did not.</p>
+      </div>
+      <div class="story rv">
+        <h3>EMDAV Studio</h3>
+        <p>Nexoryn Tech and Pi Tech are the partners and founding owners of EMDAV Studio. EMDAV is broader than either brand, with other staff working under it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <h2 class="rv">Frequently asked questions</h2>
+      <div class="faq rv">
+        <details open><summary>What does Nexoryn Tech do?</summary><p>We design logos, flyers, branding and websites for individuals, startups, businesses and institutions.</p></details>
+        <details><summary>Is Nexoryn Tech the same as Spark Tech?</summary><p>Yes. Spark Tech was our original name. We renamed to Nexoryn Tech as the brand grew.</p></details>
+        <details><summary>What is Renzy Design?</summary><p>Renzy Design is the design arm of Nexoryn Tech. It is the name behind our branding, logos, flyers and graphics.</p></details>
+        <details><summary>What is EMDAV Studio?</summary><p>EMDAV Studio is a partnership owned by Nexoryn Tech and Pi Tech. It is broad in scope, and other staff work under EMDAV.</p></details>
+        <details><summary>How much will my project cost?</summary><p>Use our <a href="#calculator">price calculator</a> to get an instant estimate. You can download the quote as a PDF or send it to us on WhatsApp.</p></details>
+        <details><summary>How do I start a project?</summary><p>Message us on WhatsApp or send the contact form below. Tell us what you need and we will reply with next steps.</p></details>
+        <details><summary>Where are you based?</summary><p>Federal University Oye-Ekiti, Oye-Are Road, Oye, Nigeria.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="soft">
+    <div class="wrap contact">
+      <div class="rv">
+        <h2>Let's bring your idea to life</h2>
+        <p class="lead">Every strong brand starts with an idea. Tell us yours.</p>
+        <div class="info">
+          <a class="row" href="https://wa.me/2347083113927"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-13.3 7.9L3 21l1.2-4.5A9 9 0 1 1 21 12Z"/></svg></span><span><b>WhatsApp</b><span>Message us directly</span></span></a>
+          <a class="row" href="mailto:macyetp@gmail.com"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span><span><b>Email</b><span>macyetp@gmail.com</span></span></a>
+          <a class="row" href="https://www.google.com/maps/search/?api=1&query=Federal+University+Oye-Ekiti" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span><b>Visit us</b><span>Federal University Oye-Ekiti, Oye-Are Road, Oye, Nigeria</span></span></a>
+          <div class="row"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><b>Hours</b><span>Open today, 9:00 am – 5:00 pm</span></span></div>
+        </div>
+      </div>
+      <form id="contact-form" class="rv">
+        <h3>Drop us a line</h3>
+        <label>Name<input name="name" autocomplete="name" required></label>
+        <label>Email<input name="email" type="email" autocomplete="email" required></label>
+        <label>Message<textarea name="message" required></textarea></label>
+        <button class="btn btn-primary" type="submit">Send message</button>
+        <p class="note">This opens your email app with your message ready to send.</p>
+      </form>
+    </div>
+  </section>
+  <section id="calculator" style="padding:0" aria-label="Pricing calculator">
   <div class="phead">
     <div class="wrap">
+      <a class="back" href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to home</a>
       <span class="pill"><i></i>Instant estimate</span>
       <h2>Price your <span class="gtext">design project.</span></h2>
       <p class="lead">Pick a design, choose a quality level and add any extras. Your estimate updates as you go, and you can send the quote to us on WhatsApp or save it as a PDF.</p>
@@ -532,89 +782,6 @@ legend{font-weight:600;font-size:.95rem;margin-bottom:6px;padding:0}
         <p class="status" id="status" role="status"></p>
         <p class="note">This is an estimate based on your selections. Prices are in Nigerian naira (&#8358;).</p>
       </aside>
-    </div>
-  </section>
-  </section>
-
-  <section id="gallery" style="padding-top:0">
-    <div class="wrap">
-      <div class="gal rv">
-        <div>
-          <h2>See our work</h2>
-          <p>Logos, flyers, branding and more. Browse our gallery on Pinterest to see what we've designed.</p>
-          <div class="side" style="margin-top:30px">
-            <a class="btn" href="https://pin.it/hbd2Kmt99" target="_blank" rel="noopener">View our gallery on Pinterest
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
-            </a>
-          </div>
-        </div>
-        <div class="tiles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="about" class="soft">
-    <div class="wrap">
-      <div class="about">
-        <div class="photo rv"><img src="about.jpg" alt="Nexoryn Tech founder, with the Nexoryn Tech logo and the line Precision in Design and Code" width="760" height="950" loading="lazy" onerror="this.closest('.about').classList.add('nophoto')"></div>
-        <div class="rv">
-          <h2>About the founder and our mission</h2>
-          <p class="lead">Nexoryn Tech was founded by <strong>Adetayo Olamide</strong>, a student of Environmental Toxicology at the Federal University Oye Ekiti (FUOYE). He also founded <strong>Tech Spire Academy (TSA)</strong>, which empowers people ready to dive into tech.</p>
-          <p style="margin-top:14px">His scientific background shapes the brand: precision, ethical practice and solutions that consider both people and the environment.</p>
-          <ul class="ticks">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>High-quality graphic design, branding and tech solutions</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>Innovation that supports sustainability and responsible development</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>Creativity and technology working together on real-world problems</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>Accessible, professional services for youth, startups and organizations</li>
-          </ul>
-        </div>
-      </div>
-      <div class="story rv">
-        <h3>From Spark Tech to <span class="gtext">Nexoryn Tech</span></h3>
-        <p>The brand launched as Spark Tech and became Nexoryn Tech to reflect its growth, wider scope and future-focused direction. The name changed; the values of creativity, reliability and excellence did not.</p>
-      </div>
-      <div class="story rv">
-        <h3>EMDAV Studio</h3>
-        <p>Nexoryn Tech and Pi Tech are the partners and founding owners of EMDAV Studio. EMDAV is broader than either brand, with other staff working under it.</p>
-      </div>
-    </div>
-  </section>
-
-  <section id="faq">
-    <div class="wrap">
-      <h2 class="rv">Frequently asked questions</h2>
-      <div class="faq rv">
-        <details open><summary>What does Nexoryn Tech do?</summary><p>We design logos, flyers, branding and websites for individuals, startups, businesses and institutions.</p></details>
-        <details><summary>Is Nexoryn Tech the same as Spark Tech?</summary><p>Yes. Spark Tech was our original name. We renamed to Nexoryn Tech as the brand grew.</p></details>
-        <details><summary>What is Renzy Design?</summary><p>Renzy Design is the design arm of Nexoryn Tech. It is the name behind our branding, logos, flyers and graphics.</p></details>
-        <details><summary>What is EMDAV Studio?</summary><p>EMDAV Studio is a partnership owned by Nexoryn Tech and Pi Tech. It is broad in scope, and other staff work under EMDAV.</p></details>
-        <details><summary>How much will my project cost?</summary><p>Use our <a href="#calculator">price calculator</a> to get an instant estimate. You can download the quote as a PDF or send it to us on WhatsApp.</p></details>
-        <details><summary>How do I start a project?</summary><p>Message us on WhatsApp or send the contact form below. Tell us what you need and we will reply with next steps.</p></details>
-        <details><summary>Where are you based?</summary><p>Federal University Oye-Ekiti, Oye-Are Road, Oye, Nigeria.</p></details>
-      </div>
-    </div>
-  </section>
-
-  <section id="contact" class="soft">
-    <div class="wrap contact">
-      <div class="rv">
-        <h2>Let's bring your idea to life</h2>
-        <p class="lead">Every strong brand starts with an idea. Tell us yours.</p>
-        <div class="info">
-          <a class="row" href="https://wa.me/2347083113927"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-13.3 7.9L3 21l1.2-4.5A9 9 0 1 1 21 12Z"/></svg></span><span><b>WhatsApp</b><span>Message us directly</span></span></a>
-          <a class="row" href="mailto:macyetp@gmail.com"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span><span><b>Email</b><span>macyetp@gmail.com</span></span></a>
-          <a class="row" href="https://www.google.com/maps/search/?api=1&query=Federal+University+Oye-Ekiti" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span><b>Visit us</b><span>Federal University Oye-Ekiti, Oye-Are Road, Oye, Nigeria</span></span></a>
-          <div class="row"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><b>Hours</b><span>Open today, 9:00 am – 5:00 pm</span></span></div>
-        </div>
-      </div>
-      <form id="contact-form" class="rv">
-        <h3>Drop us a line</h3>
-        <label>Name<input name="name" autocomplete="name" required></label>
-        <label>Email<input name="email" type="email" autocomplete="email" required></label>
-        <label>Message<textarea name="message" required></textarea></label>
-        <button class="btn btn-primary" type="submit">Send message</button>
-        <p class="note">This opens your email app with your message ready to send.</p>
-      </form>
     </div>
   </section>
 </main>
@@ -988,6 +1155,98 @@ legend{font-weight:600;font-size:.95rem;margin-bottom:6px;padding:0}
   addEventListener('scroll', updateBar, { passive: true });
 
   render();
+})();
+</script>
+
+<div class="ipop" id="ipop" role="dialog" aria-modal="true" aria-labelledby="ipop-t" aria-hidden="true">
+  <div class="ipop-card">
+    <i></i><i></i>
+    <button class="ipop-x" type="button" id="ipop-x" aria-label="Close">&times;</button>
+    <div class="ipop-icon"><svg viewBox="0 0 991 784" aria-hidden="true"><use href="#xr"/></svg></div>
+    <h3 id="ipop-t">Install Nexoryn Tech</h3>
+    <p>Add our app to your device for one-tap access, a full-screen experience and our price calculator always at hand.</p>
+    <ul><li>One tap away</li><li>Full screen</li><li>Instant quotes</li></ul>
+    <div class="ipop-steps" id="ipop-steps"></div>
+    <div class="ipop-act">
+      <button class="btn btn-primary" type="button" id="ipop-install">Install app</button>
+      <button class="btn btn-ghost" type="button" id="ipop-no">Not now</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// liquid effects: button ripples, pointer glow
+(function(){
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('.btn'); if(!b) return;
+    var r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,s=document.createElement('span');
+    s.className='ripple'; s.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';
+    b.appendChild(s); setTimeout(function(){s.remove();},800);
+  });
+  var p=document.querySelector('.liquid .ptr');
+  if(p&&matchMedia('(pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    var tx=0,ty=0,x=0,y=0,run=false;
+    function loop(){x+=(tx-x)*.08;y+=(ty-y)*.08;p.style.transform='translate('+x+'px,'+y+'px)';
+      if(Math.abs(tx-x)+Math.abs(ty-y)>.5)requestAnimationFrame(loop);else run=false;}
+    addEventListener('pointermove',function(e){tx=e.clientX;ty=e.clientY;p.classList.add('on');if(!run){run=true;requestAnimationFrame(loop);}},{passive:true});
+    document.addEventListener('pointerleave',function(){p.classList.remove('on');});
+  }
+})();
+
+// install pop-up: shown on every visit until the app is installed
+(function(){
+  var pop=document.getElementById('ipop'); if(!pop) return;
+  var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(standalone) return;
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var steps=document.getElementById('ipop-steps'),ok=document.getElementById('ipop-install'),no=document.getElementById('ipop-no'),x=document.getElementById('ipop-x');
+  var root=document.documentElement;
+  function open(){pop.classList.add('show');pop.setAttribute('aria-hidden','false');root.style.overflow='hidden';setTimeout(function(){ok.focus({preventScroll:true});},350);}
+  function close(){pop.classList.remove('show');pop.setAttribute('aria-hidden','true');root.style.overflow='';}
+  function showSteps(){
+    steps.innerHTML=ios
+      ?'<b>On iPhone or iPad</b><ol><li>Tap the <b>Share</b> button in Safari.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>'
+      :'<b>Install from your browser</b><ol><li>Open the browser menu (&#8942; or share icon).</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Confirm to finish.</li></ol>';
+    steps.classList.add('show');
+  }
+  ok.addEventListener('click',function(){
+    var hb=document.getElementById('install');
+    if(!ios&&hb&&hb.classList.contains('show')){hb.click();close();}   // browser install prompt is ready
+    else showSteps();
+  });
+  no.addEventListener('click',close); x.addEventListener('click',close);
+  pop.addEventListener('click',function(e){if(e.target===pop)close();});
+  addEventListener('keydown',function(e){if(e.key==='Escape'&&pop.classList.contains('show'))close();});
+  addEventListener('appinstalled',close);
+  function start(){
+    var go=function(){setTimeout(open,1400);};
+    if(navigator.getInstalledRelatedApps){navigator.getInstalledRelatedApps().then(function(a){if(!a||!a.length)go();},go);}else go();
+  }
+  if(document.readyState==='complete')start();else addEventListener('load',start);
+})();
+</script>
+
+<script>
+// page routing: the calculator is a separate page view inside this one file
+(function(){
+  var body=document.body, home=document.title, links=[].slice.call(document.querySelectorAll('header nav a.link'));
+  function calcRoute(h){return h==='#calculator'||h==='#sum';}
+  function apply(first){
+    var h=location.hash, calc=calcRoute(h), was=body.classList.contains('view-calc');
+    body.classList.toggle('view-calc',calc);
+    document.title=calc?'Pricing Calculator | Nexoryn Tech':home;
+    if(calc){
+      links.forEach(function(l){l.classList.toggle('active',l.getAttribute('href')==='#calculator');});
+      if(h==='#calculator'&&(!first||true))window.scrollTo({top:0,behavior:'instant'});
+    }else{
+      if(was)links.forEach(function(l){l.classList.remove('active');});
+      var t=h&&h.length>1?document.getElementById(h.slice(1)):null;
+      if(t&&(was||first))t.scrollIntoView({behavior:'instant'});
+      else if(!t&&(was||first))window.scrollTo({top:0,behavior:'instant'});
+    }
+  }
+  addEventListener('hashchange',function(){apply(false);});
+  apply(true);
 })();
 </script>
 </body>
