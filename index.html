@@ -23,7 +23,7 @@
   var m={name:"Nexoryn Tech",short_name:"Nexoryn",description:"Graphic and web design that helps your brand grow.",lang:"en",
     id:base,start_url:base,scope:base.replace(/[^\/]*$/,''),display:"standalone",orientation:"portrait",
     background_color:"#ffffff",theme_color:"#b8400f",categories:["business","design"],icons:ICONS,
-    shortcuts:[{name:"Price calculator",short_name:"Calculator",url:base+"#calculator"}]};
+    shortcuts:[{name:"Price calculator",short_name:"Calculator",url:base+"#calculator"},{name:"DesignScape Toolkit",short_name:"Toolkit",url:base+"#toolkit"}]};
   var l=document.createElement('link');l.rel='manifest';
   l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));
   document.head.appendChild(l);
@@ -540,6 +540,39 @@ body.view-calc main>:not(#calculator){display:none}
 .ipop-act #ipop-install{flex:1.5}
 @media (max-width:480px){.ipop{inset:auto 12px 90px 12px;width:auto;padding:0}.ipop-card{border-radius:20px}}
 </style>
+<style id="toolkit-style">
+#toolkit{display:none}
+body.view-tool #toolkit{display:block}
+body.view-tool main>:not(#toolkit){display:none}
+#toolkit .phead{padding-top:clamp(28px,4vw,48px)}
+#toolkit .phead h2{max-width:none}
+.tk{padding:clamp(24px,4vw,40px) 0 clamp(72px,9vw,110px)}
+.tk-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.tk-tabs button{padding:11px 18px;border-radius:999px;border:1.5px solid var(--glass-line);background:var(--glass);color:var(--mute);font:600 .95rem var(--body);cursor:pointer}
+.tk-tabs button.active{background:var(--grad);border-color:transparent;color:#fff}
+.tk .tool{display:none}
+.tk .tool.active{display:grid;gap:18px}
+.tk-h{font:700 1.3rem var(--head);margin-bottom:20px}
+.tk-grid,.tk .results,.tk .preset-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tk label{align-content:start}
+.tk select{font:inherit;color:var(--ink);background:var(--soft);border:1.5px solid var(--line);border-radius:12px;padding:14px 12px;width:100%}
+.tk input{border-color:var(--line)}
+.tk-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.tk-out,.tk .result{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0;overflow-wrap:anywhere}
+.tk-out{margin-top:16px}
+.tk .result small,.tk .preset small{display:block;color:var(--mute)}
+.tk .result strong{font:800 1.3rem var(--head)}
+.tk-note{margin:14px 0}
+.tk .preset{text-align:left;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.tk .preset:hover{border-color:var(--brand)}
+.tk .preset b{display:block;line-height:1.3}
+.tk .good{color:#1c7c49}.tk .bad{color:#c0392b}
+:root[data-theme="dark"] .tk .good{color:#4ade80}:root[data-theme="dark"] .tk .bad{color:#ff8a78}
+/* keep the header on one line now that there is one more menu link */
+header nav a{white-space:nowrap}
+@media (min-width:1201px){header nav a.link{padding:9px 10px}header nav .btn{padding:10px 16px;margin-left:4px}header .install{width:46px;padding:0;justify-content:center}header .install span{display:none}header .logo{white-space:nowrap}}
+@media (max-width:560px){.tk-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <div class="liquid" aria-hidden="true"><i style="--x:-10vw;--y:-8vh;--s:52vw;--c1:#ffb27a;--c2:#e2621c;--m:19s;--d:26s;animation-delay:-0s"></i><i style="--x:55vw;--y:4vh;--s:46vw;--c1:#ff8e52;--c2:#b8400f;--m:23s;--d:31s;animation-delay:-3s"></i><i style="--x:8vw;--y:52vh;--s:50vw;--c1:#ffd2b0;--c2:#ff7a3a;--m:21s;--d:28s;animation-delay:-6s"></i><i style="--x:62vw;--y:58vh;--s:44vw;--c1:#e2621c;--c2:#7a1506;--m:25s;--d:34s;animation-delay:-9s"></i><i style="--x:34vw;--y:28vh;--s:34vw;--c1:#ffc9a0;--c2:#f0883f;--m:17s;--d:24s;animation-delay:-12s"></i><b class="ptr"></b></div>
@@ -554,6 +587,7 @@ body.view-calc main>:not(#calculator){display:none}
       <ul>
         <li><a class="link" href="#services">Services</a></li>
         <li><a class="link" href="#calculator">Calculator</a></li>
+        <li><a class="link" href="#toolkit">Toolkit</a></li>
         <li><a class="link" href="#gallery">Gallery</a></li>
         <li><a class="link" href="#about">About</a></li>
         <li><a class="link" href="#faq">FAQ</a></li>
@@ -646,6 +680,26 @@ body.view-calc main>:not(#calculator){display:none}
       </div>
     </div>
   </section>
+  </section>
+
+  <section id="tools" style="padding-top:0">
+    <div class="wrap">
+      <div class="calc-cta rv">
+        <div>
+          <h2>Get your design sizes right</h2>
+          <p>Convert units, check aspect ratio, add print bleed, test image resolution and load common banner, flyer and social media sizes.</p>
+          <a class="btn btn-primary" href="#toolkit">Open DesignScape Toolkit
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
+          </a>
+        </div>
+        <div class="est" aria-hidden="true">
+          <small>Example conversion</small>
+          <div class="line"><span>Banner size</span><span>4 &times; 8 ft</span></div>
+          <div class="line"><span>Convert to</span><span>Inches</span></div>
+          <div class="tot"><span>Result</span><b class="gtext">48 &times; 96 in</b></div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section id="gallery" style="padding-top:0">
@@ -819,6 +873,68 @@ body.view-calc main>:not(#calculator){display:none}
       </aside>
     </div>
   </section>
+  </section>
+  <section id="toolkit" style="padding:0" aria-label="DesignScape Toolkit">
+  <div class="phead">
+    <div class="wrap">
+      <a class="back" href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to home</a>
+      <span class="pill"><i></i>Free design tools</span>
+      <h2>DesignScape <span class="gtext">Toolkit.</span></h2>
+      <p class="lead">Your complete design measurement, sizing and print preparation workspace. Design smarter. Create without limits.</p>
+    </div>
+  </div>
+  <div class="wrap tk">
+    <div class="tk-tabs"><button type="button" class="active" data-tab="converter">Converter</button><button type="button" data-tab="ratio">Aspect Ratio</button><button type="button" data-tab="bleed">Bleed</button><button type="button" data-tab="resolution">Resolution</button><button type="button" data-tab="presets">Presets</button></div>
+<div id="converter" class="tool active">
+<div class="panel">
+<div class="tk-h">01 / CANVA SIZE CONVERTER</div>
+<div class="tk-grid">
+<label class="field">Width<input id="cw" type="number" value="4" min="0" step="any"></label>
+<label class="field">Height<input id="ch" type="number" value="8" min="0" step="any"></label>
+<label class="field">Convert from<select id="fromUnit">
+<option value="px">Pixels (PX)</option><option value="in">Inches (IN)</option><option value="ft" selected>Feet (FT)</option><option value="cm">Centimetres (CM)</option><option value="mm">Millimetres (MM)</option>
+</select></label>
+<label class="field">Convert to<select id="toUnit">
+<option value="px">Pixels (PX)</option><option value="in" selected>Inches (IN)</option><option value="ft">Feet (FT)</option><option value="cm">Centimetres (CM)</option><option value="mm">Millimetres (MM)</option>
+</select></label>
+<label class="field">Resolution (DPI)<select id="converterDpi">
+<option value="72">72 DPI</option><option value="96" selected>96 DPI</option><option value="150">150 DPI</option><option value="200">200 DPI</option><option value="300">300 DPI</option><option value="600">600 DPI</option><option value="custom">Custom DPI</option>
+</select></label>
+<label class="field" id="converterCustomDpiWrap" style="display:none">Custom DPI value<input id="converterCustomDpi" type="number" min="1" value="300"></label>
+</div>
+<div class="tk-acts"><button type="button" class="btn btn-primary" id="tk-convert">Convert size</button><button type="button" class="btn btn-ghost" id="tk-swap">Swap units</button><button type="button" class="btn btn-ghost" id="tk-reset">Reset</button></div>
+</div>
+<div class="panel"><div class="tk-h">02 / CONVERSION RESULT</div><div class="results" id="conversionOutput"><div class="result"><small>Converted width</small><strong id="outW">—</strong></div><div class="result"><small>Converted height</small><strong id="outH">—</strong></div></div><div class="tk-out" id="canvaStatus">Choose your source and target units, then convert.</div></div>
+<div class="panel"><div class="tk-h">03 / CANVA SIZE LIMITS</div><div class="note tk-note">The converter checks the converted dimensions against these Canva ranges:</div>
+<div class="results">
+<div class="result"><small>Pixels</small><strong>40–8,000 PX</strong></div>
+<div class="result"><small>Inches</small><strong>0.417–83.328 IN</strong></div>
+<div class="result"><small>Millimetres</small><strong>10.583–2,116.664 MM</strong></div>
+<div class="result"><small>Centimetres</small><strong>1.0583–211.6664 CM</strong></div>
+</div><div class="note tk-note">Feet are also checked using their equivalent inch measurement. DPI controls conversion between pixels and physical units; it does not change Canva's stated unit limits. Canva may apply additional rules depending on design type and export workflow.</div></div>
+</div>
+<div id="ratio" class="tool"><div class="panel"><div class="tk-h">04 / ASPECT RATIO CALCULATOR</div><div class="tk-grid">
+<label class="field">Original width<input id="rw" type="number" value="1920" min="0.000001"></label><label class="field">Original height<input id="rh" type="number" value="1080" min="0.000001"></label>
+<label class="field">New width<input id="newW" type="number" value="1280" min="0.000001"></label><label class="field">New height<input id="newH" type="number" placeholder="Calculated" readonly></label>
+<label class="field">Calculate using<select id="ratioMode"><option value="width">New width</option><option value="height">New height</option></select></label></div>
+<div class="tk-acts"><button type="button" class="btn btn-primary" id="tk-ratio">Calculate ratio</button><button type="button" class="btn btn-ghost" id="tk-ratio-reset">Reset</button></div><div class="tk-out" id="ratioOutput">Your aspect ratio will appear here.</div></div></div>
+<div id="bleed" class="tool"><div class="panel"><div class="tk-h">05 / PRINT BLEED CALCULATOR</div><div class="tk-grid">
+<label class="field">Design width<input id="bw" type="number" value="8.5" min="0"></label><label class="field">Design height<input id="bh" type="number" value="11" min="0"></label>
+<label class="field">Design unit<select id="bu"><option value="in">Inches</option><option value="mm">Millimetres</option><option value="cm">Centimetres</option><option value="ft">Feet</option></select></label>
+<label class="field">Bleed per side<input id="bleedValue" type="number" value="3" min="0" step="any"></label>
+<label class="field">Bleed unit<select id="bleedUnit"><option value="mm" selected>Millimetres</option><option value="in">Inches</option><option value="cm">Centimetres</option></select></label>
+<label class="field">Output resolution (DPI)<input id="bdpi" type="number" value="300" min="1"></label></div>
+<div class="tk-acts"><button type="button" class="btn btn-primary" id="tk-bleed">Calculate bleed</button></div><div class="tk-out" id="bleedOutput">Enter your print dimensions to calculate the final size.</div><div class="note tk-note">Bleed is added on all four edges. For example, 3 mm per side adds 6 mm to both width and height. Confirm bleed requirements with your printer.</div></div></div>
+<div id="resolution" class="tool"><div class="panel"><div class="tk-h">06 / PRINT RESOLUTION CHECKER</div><div class="tk-grid">
+<label class="field">Image width (PX)<input id="pw" type="number" value="3000" min="1"></label><label class="field">Image height (PX)<input id="ph" type="number" value="4500" min="1"></label>
+<label class="field">Print width<input id="printW" type="number" value="10" min="0.000001"></label><label class="field">Print height<input id="printH" type="number" value="15" min="0.000001"></label>
+<label class="field">Print measurement unit<select id="printUnit"><option value="in">Inches</option><option value="cm">Centimetres</option><option value="ft">Feet</option><option value="mm">Millimetres</option></select></label>
+<label class="field">Target resolution<select id="targetDpi"><option value="72">72 DPI</option><option value="96">96 DPI</option><option value="150">150 DPI</option><option value="200">200 DPI</option><option value="300" selected>300 DPI</option><option value="600">600 DPI</option></select></label></div>
+<div class="tk-acts"><button type="button" class="btn btn-primary" id="tk-res">Check resolution</button></div><div class="tk-out" id="resolutionOutput">Check whether your image is suitable for your intended print size.</div><div class="note tk-note">This estimates effective DPI from pixel dimensions and print size. It cannot inspect actual image quality or restore missing detail.</div></div></div>
+<div id="presets" class="tool"><div class="panel"><div class="tk-h">07 / DESIGN SIZE PRESETS</div><label class="field">Search presets<input id="presetSearch" placeholder="Search banner, flyer, poster..."></label><div class="note tk-note">Select a preset to load its dimensions into the converter.</div><div class="preset-grid" id="presetGrid" style="margin-top:15px"></div></div></div>
+  </div>
+  </section>
+
 </main>
 
 
@@ -834,6 +950,7 @@ body.view-calc main>:not(#calculator){display:none}
       <nav aria-label="Footer"><ul>
         <li><a class="link" href="#services">Services</a></li>
         <li><a class="link" href="#calculator">Calculator</a></li>
+        <li><a class="link" href="#toolkit">Toolkit</a></li>
         <li><a class="link" href="#gallery">Gallery</a></li>
         <li><a class="link" href="#about">About</a></li>
         <li><a class="link" href="#faq">FAQ</a></li>
@@ -919,7 +1036,7 @@ body.view-calc main>:not(#calculator){display:none}
   const so = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id));
   }), {rootMargin:'-45% 0px -50% 0px'});
-  ['services','calculator','gallery','about','faq','contact'].forEach(id => so.observe(document.getElementById(id)));
+  ['services','calculator','toolkit','gallery','about','faq','contact'].forEach(id => so.observe(document.getElementById(id)));
 
   // contact form: opens the visitor's email app (swap for a form service for server-side delivery)
   document.getElementById('contact-form').addEventListener('submit', e => {
@@ -1262,17 +1379,83 @@ body.view-calc main>:not(#calculator){display:none}
 </script>
 
 <script>
-// page routing: the calculator is a separate page view inside this one file
+(function(){
+const $=id=>document.getElementById(id);
+const unitNames={px:"PX",in:"IN",ft:"FT",cm:"CM",mm:"MM"};
+// DPI controls the pixel-to-physical-size calculation.
+// Canva's stated size limits are checked separately below.
+function selectedDpi(){
+ const choice=$("converterDpi").value;
+ return choice==="custom"?Number($("converterCustomDpi").value):Number(choice);
+}
+function toInches(v,u,dpi){
+ return ({px:v/dpi,in:v,ft:v*12,cm:v/2.54,mm:v/25.4})[u];
+}
+function fromInches(v,u,dpi){
+ return ({px:v*dpi,in:v,ft:v/12,cm:v*2.54,mm:v*25.4})[u];
+}
+function fmt(v){if(!Number.isFinite(v))return "—";return Number(v.toFixed(4)).toLocaleString("en-US",{maximumFractionDigits:4})}
+function convert(){
+ const w=Number($("cw").value),h=Number($("ch").value),from=$("fromUnit").value,to=$("toUnit").value,dpi=selectedDpi();
+ if(!Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0||!Number.isFinite(dpi)||dpi<=0){$("canvaStatus").innerHTML='<span class="bad">Enter positive dimensions and a valid DPI.</span>';return}
+ const outW=fromInches(toInches(w,from,dpi),to,dpi),outH=fromInches(toInches(h,from,dpi),to,dpi);
+ $("outW").textContent=fmt(outW)+" "+unitNames[to];
+ $("outH").textContent=fmt(outH)+" "+unitNames[to];
+ const limits={px:[40,8000],in:[0.417,83.328],mm:[10.583,2116.664],cm:[1.0583,211.6664],ft:[0.417/12,83.328/12]};
+ const [min,max]=limits[to];
+ const widthOK=outW>=min-1e-9&&outW<=max+1e-9;
+ const heightOK=outH>=min-1e-9&&outH<=max+1e-9;
+ if(widthOK&&heightOK){
+  $("canvaStatus").innerHTML='<span class="good"><b>Within the stated Canva size limits.</b></span><br>Both width and height are inside the allowed range for '+unitNames[to]+'.';
+ }else{
+  const issues=[];
+  if(!widthOK)issues.push("Width ("+fmt(outW)+" "+unitNames[to]+")");
+  if(!heightOK)issues.push("Height ("+fmt(outH)+" "+unitNames[to]+")");
+  $("canvaStatus").innerHTML='<span class="bad"><b>Outside the stated Canva size limits.</b></span><br>'+issues.join(" and ")+' '+(issues.length===1?"is":"are")+' outside '+fmt(min)+"–"+fmt(max)+" "+unitNames[to]+'.';
+ }
+}
+function swapUnits(){
+ const from=$("fromUnit").value,to=$("toUnit").value;
+ $("fromUnit").value=to;$("toUnit").value=from;convert();
+}
+function resetConverter(){
+ $("cw").value=4;$("ch").value=8;$("fromUnit").value="ft";$("toUnit").value="in";$("converterDpi").value="96";$("converterCustomDpi").value=300;$("converterCustomDpiWrap").style.display="none";convert();
+}
+["cw","ch","fromUnit","toUnit","converterCustomDpi"].forEach(id=>$(id).addEventListener("input",convert));
+$("converterDpi").addEventListener("change",()=>{$("converterCustomDpiWrap").style.display=$("converterDpi").value==="custom"?"block":"none";convert()});
+function inch(v,u,d){return ({px:v/d,in:v,ft:v*12,cm:v/2.54,mm:v/25.4})[u]}
+function convertFromInches(v,d){return {px:v*d,in:v,ft:v/12,cm:v*2.54,mm:v*25.4}}
+function calcRatio(){const w=Number($("rw").value),h=Number($("rh").value);if(w<=0||h<=0){alert("Enter positive original dimensions.");return}const ratio=w/h;let nw,nh;if($("ratioMode").value==="width"){nw=Number($("newW").value);if(nw<=0)return;nh=nw/ratio;$("newH").value=fmt(nh)}else{nh=Number($("newH").value);if(nh<=0){alert("Enter the new height.");return}nw=nh*ratio;$("newW").value=fmt(nw)}const gcd=(a,b)=>b?gcd(b,a%b):a;const g=gcd(Math.round(w*10000),Math.round(h*10000));$("ratioOutput").innerHTML="<b>Aspect ratio: "+fmt(w/g*10000)+":"+fmt(h/g*10000)+"</b><br>New dimensions: <b>"+fmt(nw)+" × "+fmt(nh)+"</b><br>Original proportions preserved."}
+function resetRatio(){$("rw").value=1920;$("rh").value=1080;$("newW").value=1280;$("newH").value="";$("ratioMode").value="width";calcRatio()}
+function calcBleed(){const w=Number($("bw").value),h=Number($("bh").value),b=Number($("bleedValue").value),d=Number($("bdpi").value),u=$("bu").value,bu=$("bleedUnit").value;if(w<=0||h<=0||b<0||d<=0||![w,h,b,d].every(Number.isFinite)){alert("Enter valid dimensions, bleed and DPI.");return}const W=inch(w,u,d)+2*inch(b,bu,d),H=inch(h,u,d)+2*inch(b,bu,d),fw=convertFromInches(W,d),fh=convertFromInches(H,d);$("bleedOutput").innerHTML="<b>Original size:</b> "+fmt(w)+" × "+fmt(h)+" "+u.toUpperCase()+"<br><b>Bleed:</b> "+fmt(b)+" "+bu.toUpperCase()+" per side<br><br><b>Final size including bleed:</b><br>"+fmt(fw[u])+" × "+fmt(fh[u])+" "+u.toUpperCase()+"<br><b>Final pixel size:</b> "+fmt(fw.px)+" × "+fmt(fh.px)+" PX<br><b>Final size in mm:</b> "+fmt(fw.mm)+" × "+fmt(fh.mm)+" MM"}
+function checkResolution(){const w=Number($("pw").value),h=Number($("ph").value),pw=Number($("printW").value),ph=Number($("printH").value),u=$("printUnit").value,t=Number($("targetDpi").value);if(w<=0||h<=0||pw<=0||ph<=0||t<=0){alert("Enter valid positive dimensions.");return}const dw=w/inch(pw,u,t),dh=h/inch(ph,u,t),eff=Math.min(dw,dh);let status,cls;if(eff>=t){status="Meets or exceeds target resolution.";cls="good"}else if(eff>=t*.75){status="Below target. May be acceptable depending on viewing distance and print process.";cls=""}else{status="Below target significantly. Consider a smaller print size or higher-resolution source.";cls="bad"}const maxW=w/t,maxH=h/t;$("resolutionOutput").innerHTML="<span class='"+cls+"'><b>"+status+"</b></span><br><br>Horizontal resolution: <b>"+fmt(dw)+" DPI</b><br>Vertical resolution: <b>"+fmt(dh)+" DPI</b><br>Limiting effective resolution: <b>"+fmt(eff)+" DPI</b><br>Target resolution: <b>"+t+" DPI</b><br><br>Maximum print size at target DPI: <b>"+fmt(maxW)+" × "+fmt(maxH)+" IN</b><br>Equivalent: <b>"+fmt(maxW*2.54)+" × "+fmt(maxH*2.54)+" CM</b>"}
+const presets=[["A0 Poster",841,1189,"mm","Print"],["A1 Poster",594,841,"mm","Print"],["A2 Poster",420,594,"mm","Print"],["A3 Poster",297,420,"mm","Print"],["A4 Flyer",210,297,"mm","Print"],["A5 Flyer",148,210,"mm","Print"],["A6 Flyer",105,148,"mm","Print"],["Business Card",3.5,2,"in","Print"],["Square Flyer",12,12,"in","Print"],["Instagram Post",1080,1080,"px","Social"],["Instagram Portrait",1080,1350,"px","Social"],["Instagram Story",1080,1920,"px","Social"],["Facebook Cover",820,312,"px","Social"],["YouTube Thumbnail",1280,720,"px","Digital"],["YouTube Banner",2560,1440,"px","Digital"],["HD Video",1920,1080,"px","Digital"],["4K Video",3840,2160,"px","Digital"],["2 × 3 ft Banner",2,3,"ft","Large Format"],["3 × 6 ft Banner",3,6,"ft","Large Format"],["4 × 8 ft Banner",4,8,"ft","Large Format"],["5 × 10 ft Banner",5,10,"ft","Large Format"],["6 × 12 ft Banner",6,12,"ft","Large Format"],["8 × 8 ft Backdrop",8,8,"ft","Large Format"],["10 × 10 ft Backdrop",10,10,"ft","Large Format"],["12 × 8 ft Billboard",12,8,"ft","Large Format"],["20 × 10 ft Billboard",20,10,"ft","Large Format"]];
+function showPresets(list=presets){$("presetGrid").innerHTML="";list.forEach(p=>{const btn=document.createElement("button");btn.className="preset";const name=document.createElement("b");name.textContent=p[0];const detail=document.createElement("small");detail.textContent=p[1]+" × "+p[2]+" "+p[3].toUpperCase()+" • "+p[4];btn.append(name,detail);btn.onclick=()=>{$("cw").value=p[1];$("ch").value=p[2];$("fromUnit").value=p[3];document.querySelector('[data-tab="converter"]').click();convert();document.querySelector(".tk-tabs").scrollIntoView({block:"center"})};$("presetGrid").appendChild(btn)})}
+function filterPresets(){const q=$("presetSearch").value.toLowerCase();showPresets(presets.filter(p=>p.join(" ").toLowerCase().includes(q)))}
+document.querySelectorAll(".tk-tabs button").forEach(btn=>btn.onclick=()=>{document.querySelectorAll(".tk-tabs button").forEach(b=>b.classList.remove("active"));document.querySelectorAll(".tool").forEach(t=>t.classList.remove("active"));btn.classList.add("active");$(btn.dataset.tab).classList.add("active")});
+[["tk-convert",convert],["tk-swap",swapUnits],["tk-reset",resetConverter],["tk-ratio",calcRatio],["tk-ratio-reset",resetRatio],["tk-bleed",calcBleed],["tk-res",checkResolution]].forEach(([id,fn])=>$(id).addEventListener("click",fn));
+$("presetSearch").addEventListener("input",filterPresets);
+// fix: "New height" was read-only even when calculating from height
+function syncRatioMode(){const byH=$("ratioMode").value==="height";$("newH").readOnly=!byH;$("newW").readOnly=byH;$("newH").placeholder=byH?"Enter height":"Calculated"}
+$("ratioMode").addEventListener("change",syncRatioMode);
+$("tk-ratio-reset").addEventListener("click",syncRatioMode);
+convert();calcRatio();showPresets();
+})();
+</script>
+
+<script>
+// page routing: the calculator and toolkit are separate page views inside this one file
 (function(){
   var body=document.body, home=document.title, links=[].slice.call(document.querySelectorAll('header nav a.link'));
-  function calcRoute(h){return h==='#calculator'||h==='#sum';}
+  var views={'#calculator':['view-calc','Pricing Calculator','#calculator'],'#sum':['view-calc','Pricing Calculator','#calculator'],'#toolkit':['view-tool','DesignScape Toolkit','#toolkit']};
   function apply(first){
-    var h=location.hash, calc=calcRoute(h), was=body.classList.contains('view-calc');
-    body.classList.toggle('view-calc',calc);
-    document.title=calc?'Pricing Calculator | Nexoryn Tech':home;
-    if(calc){
-      links.forEach(function(l){l.classList.toggle('active',l.getAttribute('href')==='#calculator');});
-      if(h==='#calculator'&&(!first||true))window.scrollTo({top:0,behavior:'instant'});
+    var h=location.hash, v=views[h], was=body.classList.contains('view-calc')||body.classList.contains('view-tool');
+    body.classList.toggle('view-calc',!!v&&v[0]==='view-calc');
+    body.classList.toggle('view-tool',!!v&&v[0]==='view-tool');
+    document.title=v?v[1]+' | Nexoryn Tech':home;
+    if(v){
+      links.forEach(function(l){l.classList.toggle('active',l.getAttribute('href')===v[2]);});
+      if(h!=='#sum')window.scrollTo({top:0,behavior:'instant'});
     }else{
       if(was)links.forEach(function(l){l.classList.remove('active');});
       var t=h&&h.length>1?document.getElementById(h.slice(1)):null;
@@ -1282,6 +1465,128 @@ body.view-calc main>:not(#calculator){display:none}
   }
   addEventListener('hashchange',function(){apply(false);});
   apply(true);
+})();
+</script>
+<script>
+/* Nexoryn Tech holiday celebration.
+   Shows balloons, confetti pops and a greeting for 5 seconds on
+   December 25 and January 1, all day, Nigeria time (UTC+1).
+   Preview any day: add ?celebrate=christmas or ?celebrate=newyear to your web address. */
+(function () {
+  var DURATION = 5000;
+  var COLORS = ['#e2621c', '#b8400f', '#ffb27a', '#ffd166', '#2fa35b', '#d62839', '#6ce7f9'];
+  var shown = '';
+  var preview = (/[?&]celebrate=(christmas|newyear)/.exec(location.search) || [])[1];
+
+  function today() {
+    var d = new Date(Date.now() + 3600000); // Nigeria is UTC+1 all year
+    var m = d.getUTCMonth(), day = d.getUTCDate(), y = d.getUTCFullYear();
+    var type = preview || (m === 11 && day === 25 ? 'christmas' : m === 0 && day === 1 ? 'newyear' : '');
+    if (!type) return null;
+    var year = (type === 'newyear' && m === 11) ? y + 1 : y;
+    return {
+      key: type + year,
+      title: type === 'christmas' ? '\uD83C\uDF84 Merry Christmas!' : '\uD83C\uDF86 Happy New Year ' + year + '!',
+      text: type === 'christmas'
+        ? 'Wishing you joy and peace, from all of us at Nexoryn Tech.'
+        : 'Wishing you a bright and successful year, from all of us at Nexoryn Tech.'
+    };
+  }
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function pick() { return COLORS[Math.floor(Math.random() * COLORS.length)]; }
+
+  function celebrate(info) {
+    var wrap = document.createElement('div');
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden;transition:opacity .6s';
+
+    var canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+
+    var card = document.createElement('div');
+    card.setAttribute('role', 'status');
+    card.style.cssText = 'position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(90%,440px);' +
+      'text-align:center;padding:26px 22px;border-radius:26px;background:var(--card,#fff);color:var(--ink,#1d1310);' +
+      'border:2px solid #e2621c;box-shadow:0 30px 70px -20px rgba(122,21,6,.6)';
+    var h = document.createElement('div'), p = document.createElement('div');
+    h.style.cssText = 'font:800 clamp(1.7rem,7vw,2.4rem)/1.15 var(--head,sans-serif)';
+    p.style.cssText = 'margin-top:10px;font:500 1rem/1.5 var(--body,sans-serif)';
+    card.appendChild(h); card.appendChild(p);
+
+    wrap.appendChild(canvas); wrap.appendChild(card);
+    document.body.appendChild(wrap);
+    h.textContent = info.title; p.textContent = info.text;
+
+    setTimeout(function () { wrap.style.opacity = '0'; }, DURATION - 600);
+    setTimeout(function () { wrap.remove(); }, DURATION);
+
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; // greeting only
+
+    var ctx = canvas.getContext('2d');
+    var W = innerWidth, H = innerHeight, ratio = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = W * ratio; canvas.height = H * ratio; ctx.scale(ratio, ratio);
+
+    var balloons = [], bits = [], count = W < 600 ? 14 : 26;
+    for (var i = 0; i < count; i++) {
+      balloons.push({
+        x: (i + rand(.2, .8)) * W / count, y: H + rand(20, H * .45), r: rand(18, 30),
+        speed: rand(.28, .42) * H, phase: rand(0, 6.3), color: pick()
+      });
+    }
+
+    function pop(x, y) {
+      for (var i = 0; i < 60; i++) {
+        var a = rand(0, 6.283), v = rand(60, 340);
+        bits.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, life: rand(1.1, 2), size: rand(5, 10), spin: rand(0, 6.3), color: pick() });
+      }
+    }
+    [0, 500, 1100, 1800, 2500, 3200, 3900].forEach(function (t) {
+      setTimeout(function () { pop(rand(W * .1, W * .9), rand(H * .12, H * .6)); }, t);
+    });
+
+    var start = performance.now(), last = start;
+    function frame(now) {
+      var dt = Math.min((now - last) / 1000, .05), t = (now - start) / 1000;
+      last = now;
+      ctx.clearRect(0, 0, W, H);
+
+      balloons.forEach(function (b) {
+        b.y -= b.speed * dt;
+        var x = b.x + Math.sin(t * 2 + b.phase) * 12;
+        ctx.strokeStyle = 'rgba(120,90,80,.6)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x, b.y + b.r * 1.25);
+        ctx.quadraticCurveTo(x + 10, b.y + b.r * 2.1, x - 4, b.y + b.r * 3); ctx.stroke();
+        ctx.fillStyle = b.color;
+        ctx.beginPath(); ctx.ellipse(x, b.y, b.r, b.r * 1.25, 0, 0, 6.283); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.4)';
+        ctx.beginPath(); ctx.ellipse(x - b.r * .35, b.y - b.r * .45, b.r * .22, b.r * .38, .5, 0, 6.283); ctx.fill();
+      });
+
+      bits = bits.filter(function (c) { return (c.life -= dt) > 0; });
+      bits.forEach(function (c) {
+        c.vy += 320 * dt; c.vx *= .98;
+        c.x += c.vx * dt; c.y += c.vy * dt; c.spin += 8 * dt;
+        ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.spin);
+        ctx.globalAlpha = Math.min(1, c.life); ctx.fillStyle = c.color;
+        ctx.fillRect(-c.size / 2, -c.size / 4, c.size, c.size / 2);
+        ctx.restore();
+      });
+
+      if (now - start < DURATION && wrap.isConnected) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function check() {
+    if (document.hidden) return;
+    var info = today();
+    if (info && info.key !== shown) { shown = info.key; celebrate(info); }
+  }
+
+  check();
+  setInterval(check, 1000); // also starts at midnight if the page is already open
+  document.addEventListener('visibilitychange', check);
 })();
 </script>
 </body>
