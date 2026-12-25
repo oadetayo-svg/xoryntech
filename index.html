@@ -775,6 +775,13 @@ dialog#nx-enter::backdrop{background:transparent}
 @keyframes en-fade{from{opacity:0}}
 .en-text{position:absolute;left:0;right:0;top:calc(44% + 108px);text-align:center;color:#fff;font:600 1.35rem var(--head);transition:opacity .25s}
 @media (prefers-reduced-motion:reduce){.lg-waves .lq,.lg-drops i,.lg-field label::after,.lg-type u,.lg-type b.in{animation:none}}
+/* footer text wraps, so it can never be cut off; nothing can push the page sideways */
+html,body{max-width:100%;overflow-x:clip}
+footer{width:100%}
+footer .wrap{min-width:0;max-width:100%}
+footer .nx-links{flex-wrap:wrap;white-space:normal}
+footer .copy,footer .copy span{min-width:0;max-width:100%}
+footer .copy span{white-space:normal;overflow-wrap:anywhere;text-wrap:balance;font-size:.9rem}
 </style>
 </head>
 <body>
