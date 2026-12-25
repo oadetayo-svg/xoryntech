@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -2311,6 +2312,9 @@ window.NX_CONFIG = {
     mid.innerHTML='<div class="en-coin"><div class="en-face"><svg class="en-check" viewBox="0 0 100 80" aria-hidden="true"><circle cx="50" cy="40" r="38" pathLength="1"/><path d="M32 41 45 54 69 28" pathLength="1"/></svg></div><div class="en-face back"><svg viewBox="0 0 991 784" aria-hidden="true"><use href="#xr"/></svg></div></div>';
     d.appendChild(cv);d.appendChild(mid);d.appendChild(txt);document.body.appendChild(d);
     d.addEventListener('cancel',function(e){e.preventDefault();});
+    var finished=false;
+    function done(){if(finished)return;finished=true;clearTimeout(guard);try{finish();}finally{if(d.open)d.close();d.remove();entering=false;toast(message,true);}}
+    var guard=setTimeout(done,6000);
     d.showModal();
     var W=d.clientWidth,H=d.clientHeight,k=Math.min(window.devicePixelRatio||1,2),g=cv.getContext('2d');
     cv.width=W*k;cv.height=H*k;g.scale(k,k);
@@ -2318,7 +2322,7 @@ window.NX_CONFIG = {
     paint();
     var shape=new Path2D(document.querySelector('#xr path').getAttribute('d'));
     setTimeout(function(){mid.firstChild.style.animation='none';mid.firstChild.classList.add('flip');txt.textContent=message;},1350);
-    setTimeout(open,2600);
+    setTimeout(function(){try{open();}catch(e){done();}},2600);
     /* the widest solid spot inside the logo: the camera flies into it */
     function core(){
       var w=248,h=196,c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.scale(w/991,h/784);x.fill(shape,'evenodd');
@@ -2345,7 +2349,7 @@ window.NX_CONFIG = {
         g.restore();
         if(p>.85)cv.style.opacity=(1-p)/.15;
         if(p<1)return requestAnimationFrame(frame);
-        d.close();d.remove();entering=false;toast(message,true);
+        done();
       }
       /* the white coin melts away and leaves the logo, which becomes the doorway */
       mid.style.transition='opacity .25s';mid.style.opacity=0;
@@ -2429,7 +2433,7 @@ window.NX_CONFIG = {
     fetch(location.pathname+location.search,{method:'HEAD',cache:'no-store'}).then(function(r){
       var v=r.ok&&(r.headers.get('etag')||r.headers.get('last-modified'));
       if(!v)return;if(stamp&&stamp!==v)stale=true;stamp=v;
-      if(stale&&!typing()&&!dlg.open)location.reload();
+      if(stale&&!typing()&&!dlg.open&&Date.now()-(get('sessionStorage','nx-reloaded')||0)>300000){set('sessionStorage','nx-reloaded',Date.now());location.reload();}
     }).catch(function(){}).then(function(){busyCheck=false;});
   }
   function refresh(){
