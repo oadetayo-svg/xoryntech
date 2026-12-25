@@ -662,48 +662,6 @@ dialog.nx-dlg::backdrop{background:rgba(20,8,4,.6)}
 .nx-consent a{color:var(--brand-2);font-weight:600}
 footer .nx-links{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:18px}
 footer .nx-links a,footer .nx-links button{color:#fff;background:none;border:0;font:inherit;text-decoration:underline;cursor:pointer;padding:4px 0}
-/* welcome / login screen */
-dialog.nx-dlg#nx-login{width:100%;height:100%;height:100dvh;max-width:100%;max-height:100%;margin:0;border:0;border-radius:0;padding:0;background:#4a0c03;overflow:auto}
-.lg{width:min(100%,440px);min-height:100%;margin:auto;display:flex;flex-direction:column;background:var(--card);color:var(--ink);outline:none}
-.lg-top{position:relative;height:clamp(300px,46vh,400px);flex:none;color:#fff}
-.lg-waves{position:absolute;inset:0;width:100%;height:100%;display:block}
-.lg-sheet{fill:var(--card)}
-.lg-brand{position:absolute;left:30px;top:26px;display:flex;align-items:center;gap:12px;font:600 1.25rem var(--head)}
-.lg-brand span{width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center}
-.lg-brand svg{width:28px;height:22px}
-.lg-hello{position:absolute;left:30px;right:20px;bottom:74px}
-.lg-hello h2{font:500 clamp(2.3rem,11vw,2.9rem)/1.1 var(--head);color:#fff;text-shadow:0 2px 14px rgba(40,5,0,.6)}
-.lg-hello p{margin-top:6px;color:#fff;text-shadow:0 1px 8px rgba(40,5,0,.8)}
-.lg-body{padding:10px 30px 28px}
-.lg-field{display:flex;align-items:center;gap:16px;margin-bottom:14px}
-.lg-field[hidden]{display:none}
-.lg-field>svg{width:28px;height:28px;flex:none;fill:var(--brand)}
-.lg-field label{flex:1;position:relative;display:block;border-bottom:1.5px solid var(--line);transition:border-color .2s}
-.lg-field label span{position:absolute;left:0;top:22px;color:var(--mute);pointer-events:none;transition:top .2s,font-size .2s,color .2s}
-.lg-field input,.lg-field input:focus{display:block;width:100%;border:0;border-radius:0;background:transparent;box-shadow:none;outline:none;padding:24px 0 8px}
-.lg-field label:focus-within{border-color:var(--brand);box-shadow:0 1px 0 var(--brand)}
-.lg-field label:focus-within span,.lg-field label:has(input:not(:placeholder-shown)) span{top:2px;font-size:.8rem;color:var(--brand-2)}
-#nx-eye{border:0;background:none;color:var(--mute);width:44px;height:44px;cursor:pointer;display:grid;place-items:center;margin-left:-12px}
-#nx-eye svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-#nx-eye[aria-pressed="true"] .slash{display:none}
-.lg-main,.lg-guest{width:100%;min-height:58px;border-radius:14px;font:600 1.05rem var(--body);cursor:pointer}
-.lg-main{margin-top:16px;border:0;color:#fff;background:var(--grad);box-shadow:0 14px 28px -12px rgba(184,64,15,.7)}
-.lg-main:disabled{opacity:.6}
-.lg-guest{border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
-.lg-guest:hover{border-color:var(--brand)}
-.lg-or{display:flex;align-items:center;gap:14px;color:var(--mute);font-size:.92rem;margin:22px 0}
-.lg-or::before,.lg-or::after{content:"";flex:1;border-top:1px solid var(--line)}
-.lg-foot{text-align:center;color:var(--mute);font-size:.92rem;margin-top:16px}
-#nx-lerr{color:#b3261e;font-weight:600}#nx-lerr:empty{display:none}
-:root[data-theme="dark"] #nx-lerr{color:#ff9d90}
-@media (min-width:600px) and (min-height:800px){.lg{min-height:0;height:max-content;border-radius:36px;overflow:hidden;margin:auto}#nx-login[open]{display:flex}}
-/* the welcome screen stays white, with underlined fields, in light and dark mode */
-#nx-login{--card:#fff;--ink:#1d1310;--mute:#6a5a53;--line:#d9cbc2;--soft:#fff;--brand-2:#b8400f;--glass:#fff;--glass-line:#d9cbc2;color-scheme:light}
-#nx-login .lg,#nx-login .lg-guest{background:#fff;color:#1d1310}
-#nx-login .lg-field input,#nx-login .lg-field input:focus,#nx-login .lg-field input:hover{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;-webkit-appearance:none;appearance:none;color:#1d1310;padding:24px 0 8px}
-#nx-login .lg-field input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #fff inset!important;-webkit-text-fill-color:#1d1310}
-#nx-login #nx-lerr{color:#b3261e}
-@media (max-height:780px){#nx-login .lg-top{height:300px}#nx-login .lg-main{margin-top:6px;min-height:52px}#nx-login .lg-guest{min-height:52px}#nx-login .lg-or{margin:14px 0}#nx-login .lg-body{padding-top:0;padding-bottom:16px}#nx-login .lg-foot{margin-top:10px}#nx-login .lg-field{margin-bottom:6px}}
 /* header and footer: each row stays on one straight line */
 header .bar{flex-wrap:nowrap}
 header .logo{white-space:nowrap;flex:none}
@@ -721,33 +679,7 @@ footer .copy span{white-space:nowrap;font-size:clamp(.6rem,2.85vw,.9rem)}
 @media (prefers-reduced-motion:reduce){.nx-slide,.nx-over,.nx-odo i,.nx-fan .nx-av{transition:none}.nx-toast,.nx-act svg{animation:none!important}.nx-check path,.nx-check circle{animation:none;stroke-dashoffset:0}}
 </style>
 <style id="nx-fx">
-/* full width: no space at the sides on any screen */
-dialog.nx-dlg#nx-login{position:fixed;inset:0;width:100%;min-width:100%;transform:none;background:#fff}
-#nx-login[open]{display:block}
-#nx-login .lg{width:100%;max-width:none;min-height:100%;margin:0;border-radius:0;overflow:hidden}
-#nx-login .lg-body{width:100%;max-width:500px;margin:0 auto}
-#nx-login .lg-brand,#nx-login .lg-hello{left:max(30px,calc(50% - 220px));z-index:2}
-/* liquid header */
-#nx-login .lg-top{overflow:hidden;background:#4a0c03}
-.lg-waves .lq{animation:lg-flow var(--t) linear var(--dl) infinite var(--dir)}
-@keyframes lg-flow{to{transform:translateX(-400px)}}
-.lg-drops i{position:absolute;width:var(--s);height:var(--s);left:var(--x);top:var(--y);pointer-events:none;
-  background:radial-gradient(circle at 32% 28%,#fff 0 6%,#ffc49b 16%,#e2621c 58%,#7a1506);
-  box-shadow:0 10px 22px rgba(40,5,0,.35);animation:lg-blob 6s ease-in-out infinite,lg-float var(--f) ease-in-out infinite alternate}
-.lg-drops i:nth-child(1){--s:54px;--x:72%;--y:30px;--f:5s}
-.lg-drops i:nth-child(2){--s:26px;--x:60%;--y:92px;--f:4s}
-.lg-drops i:nth-child(3){--s:18px;--x:88%;--y:112px;--f:3.2s}
-.lg-drops i:nth-child(4){--s:30px;--x:46%;--y:74px;--f:6s}
-@keyframes lg-blob{0%,100%{border-radius:58% 42% 55% 45%/48% 56% 44% 52%}33%{border-radius:42% 58% 40% 60%/60% 44% 56% 40%}66%{border-radius:52% 48% 64% 36%/40% 58% 42% 60%}}
-@keyframes lg-float{to{transform:translate(-10px,22px) scale(1.12)}}
-.lg-ripple{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;border:2px solid #ffd2b0;pointer-events:none;z-index:1;animation:lg-rip .9s ease-out forwards}
-@keyframes lg-rip{to{transform:scale(9);opacity:0}}
 /* animated typing */
-.lg-field label::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:3px;border-radius:3px;
-  background:linear-gradient(90deg,#7a1506,#e2621c,#ffc49b,#e2621c,#7a1506);background-size:200% 100%;
-  transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.3,1.5,.5,1);animation:lg-shine 1.6s linear infinite}
-.lg-field label:focus-within::after{transform:scaleX(1)}
-@keyframes lg-shine{to{background-position:-200% 0}}
 #nx-login .lg-field input.fx:not(:-webkit-autofill){-webkit-text-fill-color:transparent;caret-color:transparent}
 .lg-type{position:absolute;left:0;right:0;top:24px;bottom:8px;overflow:hidden;white-space:pre;pointer-events:none;color:#1d1310}
 .lg-type b{display:inline-block;font-weight:inherit}
@@ -774,7 +706,7 @@ dialog#nx-enter::backdrop{background:transparent}
 @keyframes en-in{from{transform:scale(0)}}
 @keyframes en-fade{from{opacity:0}}
 .en-text{position:absolute;left:0;right:0;top:calc(44% + 108px);text-align:center;color:#fff;font:600 1.35rem var(--head);transition:opacity .25s}
-@media (prefers-reduced-motion:reduce){.lg-waves .lq,.lg-drops i,.lg-field label::after,.lg-type u,.lg-type b.in{animation:none}}
+@media (prefers-reduced-motion:reduce){.nf-ring .spin,.lg-type u,.lg-type b.in{animation:none}}
 /* footer text wraps, so it can never be cut off; nothing can push the page sideways */
 html,body{max-width:100%;overflow-x:clip}
 footer{width:100%}
@@ -782,6 +714,65 @@ footer .wrap{min-width:0;max-width:100%}
 footer .nx-links{flex-wrap:wrap;white-space:normal}
 footer .copy,footer .copy span{min-width:0;max-width:100%}
 footer .copy span{white-space:normal;overflow-wrap:anywhere;text-wrap:balance;font-size:.9rem}
+</style>
+<style id="nx-soft">
+/* soft login: Sign in = admin, Join = guest */
+#nx-login{--bg:#e8e6e2;--card:#e8e6e2;--ink:#232225;--mute:#76716d;--hi:#ffffff;--lo:#c9c5be;--acc:#f0552e;color-scheme:light}
+:root[data-theme="dark"] #nx-login{--bg:#1d1e21;--card:#1d1e21;--ink:#f2f1ef;--mute:#99979a;--hi:#2a2b30;--lo:#111214;color-scheme:dark}
+dialog.nx-dlg#nx-login{position:fixed;inset:0;width:100%;min-width:100%;height:100%;height:100dvh;max-width:100%;max-height:100%;margin:0;border:0;border-radius:0;padding:0;overflow:auto;background:var(--bg);color:var(--ink);transition:background-color .35s,color .35s}
+.lg{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px 22px;outline:none;text-align:center}
+.lg-theme{align-self:flex-end;position:relative;width:74px;height:38px;flex:none;border:0;border-radius:99px;cursor:pointer;background:var(--bg);box-shadow:inset 3px 3px 7px var(--lo),inset -3px -3px 7px var(--hi)}
+.lg-theme i{position:absolute;top:4px;left:4px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--bg);box-shadow:2px 2px 6px var(--lo),-2px -2px 6px var(--hi);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.lg-theme svg{width:16px;height:16px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round}
+.lg-theme .moon,:root[data-theme="dark"] .lg-theme .sun{display:none}
+:root[data-theme="dark"] .lg-theme .moon{display:block}
+:root[data-theme="dark"] .lg-theme i{transform:translateX(36px)}
+.nf-card{width:100%;max-width:400px;margin:auto 0;display:flex;flex-direction:column;align-items:center}
+.nf-tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;width:250px;padding:5px;border-radius:99px;box-shadow:inset 4px 4px 9px var(--lo),inset -4px -4px 9px var(--hi)}
+.nf-tabs i{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:99px;background:var(--bg);box-shadow:3px 3px 8px var(--lo),-3px -3px 8px var(--hi);transition:transform .4s cubic-bezier(.3,1.4,.5,1)}
+.nf-card[data-mode="guest"] .nf-tabs i{transform:translateX(100%)}
+.nf-tabs button{position:relative;border:0;background:none;padding:10px 0;font:600 1rem var(--body);color:var(--mute);cursor:pointer}
+.nf-tabs button[aria-pressed="true"]{color:var(--ink)}
+.nf-ring{position:relative;width:176px;height:176px;margin:28px 0 22px;border:0;border-radius:50%;background:var(--bg);box-shadow:inset 8px 8px 18px var(--lo),inset -8px -8px 18px var(--hi);cursor:pointer;flex:none}
+.nf-ring .core{position:absolute;inset:30px;border-radius:50%;background:var(--bg);box-shadow:5px 5px 14px var(--lo),-5px -5px 14px var(--hi);display:grid;place-items:center}
+.nf-ring .core svg{width:52px;height:42px;--lf:var(--ink)}
+.nf-ring .arc{position:absolute;inset:0;width:100%;height:100%;transform:rotate(90deg)}
+.nf-ring .arc circle{fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-dasharray:var(--p,0) 100;transition:stroke-dasharray .35s;opacity:var(--o,0)}
+.nf-ring .spin{display:block;position:absolute;inset:0}
+.nf-ring.busy .spin{animation:nf-spin 1s linear infinite}
+@keyframes nf-spin{to{transform:rotate(360deg)}}
+#nx-lt{font:800 2.2rem/1.15 var(--head);color:var(--ink);margin:0;max-width:none;letter-spacing:-.02em;text-shadow:none}
+#nf-sub{color:var(--mute);margin:4px 0 22px}
+.nf-card form{width:100%;display:flex;flex-direction:column;align-items:center}
+.nf-card form[hidden]{display:none}
+.lg-field{width:100%;display:flex;align-items:center;gap:14px;padding:6px 14px 6px 22px;min-height:72px;border-radius:99px;text-align:left;box-shadow:inset 5px 5px 11px var(--lo),inset -5px -5px 11px var(--hi);animation:nf-in .4s ease-out}
+.lg-field[hidden]{display:none}
+@keyframes nf-in{from{opacity:0;transform:translateX(24px)}}
+.lg-field>svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linejoin:round}
+.lg-field label{flex:1;min-width:0;position:relative;display:block}
+.lg-field label span{position:absolute;left:0;top:4px;font-size:.8rem;color:var(--mute);pointer-events:none}
+.lg-field:focus-within>svg{stroke:var(--acc)}
+#nx-login .lg-field input,#nx-login .lg-field input:focus,#nx-login .lg-field input:hover{display:block;width:100%;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:none;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;-webkit-appearance:none;appearance:none;color:var(--ink);padding:24px 0 8px}
+#nx-login .lg-field input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px var(--bg) inset!important;-webkit-text-fill-color:var(--ink)}
+#nx-login .lg-type{color:var(--ink)}
+#nx-login .lg-type u{background:var(--acc)}
+#nx-login .lg-hint{color:var(--mute);opacity:.7}
+#nx-eye{border:0;background:none;color:var(--mute);width:44px;height:44px;flex:none;cursor:pointer;display:grid;place-items:center}
+#nx-eye svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#nx-eye[aria-pressed="true"] .slash{display:none}
+#nx-lerr,#nx-gerr{color:var(--acc);font-weight:600;margin:10px 0 0}#nx-lerr:empty,#nx-gerr:empty{display:none}
+.nf-dots{display:flex;gap:10px;margin:20px 0}
+.nf-dots i{width:9px;height:9px;border-radius:9px;background:var(--lo);transition:width .3s,background .3s}
+.nf-dots i.on{width:30px;background:var(--acc)}.nf-dots i.done{background:var(--acc)}
+.nf-go{width:78px;height:78px;flex:none;border:0;border-radius:50%;background:var(--bg);color:var(--ink);cursor:pointer;display:grid;place-items:center;box-shadow:6px 6px 16px var(--lo),-6px -6px 16px var(--hi)}
+.nf-go svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nf-go:active,.nf-ring:active .core{box-shadow:inset 4px 4px 10px var(--lo),inset -4px -4px 10px var(--hi)}
+.nf-go:disabled{opacity:.5}
+#nx-login button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.lg-foot{color:var(--mute);font-size:.82rem;margin:16px 0 0}
+@media (min-width:600px) and (min-height:760px){.nf-card{max-width:440px;margin:auto;padding:36px 40px;border-radius:56px;box-shadow:14px 14px 34px var(--lo),-14px -14px 34px var(--hi)}}
+@media (max-height:720px){.nf-ring{width:130px;height:130px;margin:14px 0 10px}.nf-ring .core{inset:22px}#nx-lt{font-size:1.8rem}#nf-sub{margin-bottom:12px}.nf-dots{margin:12px 0}.nf-go{width:64px;height:64px}}
+@media (prefers-reduced-motion:reduce){.lg-field,.nf-ring .spin{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1195,6 +1186,7 @@ footer .copy span{white-space:normal;overflow-wrap:anywhere;text-wrap:balance;fo
         <h3>Manage posts</h3>
         <p class="note">Drag &#8942; to reorder (or focus it and use the arrow keys). Swipe a row left for Edit and Delete.</p>
         <div id="nx-manage"></div>
+        <div class="nx-card" style="padding:18px;margin-top:18px"><h3 style="margin:0 0 8px">Guests</h3><div id="nx-guests">Loading…</div></div>
       </div>
       <div id="nx-feed" aria-live="polite"></div>
     </div>
@@ -1205,7 +1197,7 @@ footer .copy span{white-space:normal;overflow-wrap:anywhere;text-wrap:balance;fo
       <a class="back" href="#top">&larr; Back to home</a>
       <h2>Privacy policy</h2>
       <p>Last updated: 25 December 2026. This explains how Nexoryn Tech handles your information, in line with the Nigeria Data Protection Act 2023.</p>
-      <h3>What we collect</h3>
+      <h3>Guest visits</h3><p>When you enter as a guest we save the name you type, your IP address, the time and how many times you visited. Only our admin can see this. Ask us to delete it at any time.</p><h3>What we collect</h3>
       <ul>
         <li><b>Comments and reviews:</b> the name, text and rating you submit. These are public.</li>
         <li><b>Likes:</b> a random ID made in your browser, so one browser counts once. It does not contain your name.</li>
@@ -1236,7 +1228,7 @@ footer .copy span{white-space:normal;overflow-wrap:anywhere;text-wrap:balance;fo
       <a class="back" href="#top">&larr; Back to home</a>
       <h2>Cookie policy</h2>
       <p>Last updated: 25 December 2026. We do not set advertising or tracking cookies. We use your browser's storage, which works in a similar way.</p>
-      <h3>Essential</h3><ul><li>Your cookie choice.</li><li>Your guest or admin session, until you close the tab.</li><li>A random ID and your liked posts, only if you like something.</li><li>Files the installed app saves so the site can load.</li></ul>
+      <h3>Essential</h3><ul><li>Your cookie choice.</li><li>The name you typed as a guest, on this device.</li><li>Your guest or admin session, until you close the tab.</li><li>A random ID and your liked posts, only if you like something.</li><li>Files the installed app saves so the site can load.</li></ul>
       <h3>Optional: preferences</h3><ul><li>Light or dark mode.</li><li>The name you typed on your last comment.</li></ul>
       <h3>Your choice</h3><p>Choose "Essential only" and we will not save preferences. You can change your choice at any time, or clear your browser's site data.</p>
       <p><button type="button" class="nx-btn" data-consent-open>Cookie settings</button></p>
@@ -1912,33 +1904,27 @@ convert();calcRatio();showPresets();
 <div class="nx-toasts" id="nx-toasts" role="status" aria-live="polite"></div>
 <dialog class="nx-dlg" id="nx-login" aria-labelledby="nx-lt">
   <div class="lg" tabindex="-1" autofocus>
-    <div class="lg-top">
-      <svg class="lg-waves" viewBox="0 0 400 390" preserveAspectRatio="none" aria-hidden="true">
-<rect width="400" height="390" fill="#4a0c03"/>
-<path class="lq" style="--t:19s;--dl:0s;--dir:normal" fill="#7a1506" d="M0 60C67 30 133 30 200 60S333 90 400 60S533 30 600 60S733 90 800 60V94C733 134 667 134 600 94S467 54 400 94S267 134 200 94S67 54 0 94Z"/><path class="lq" style="--t:15s;--dl:-4s;--dir:reverse" fill="#a9350c" d="M0 105C67 71 133 71 200 105S333 139 400 105S533 71 600 105S733 139 800 105V139C733 183 667 183 600 139S467 95 400 139S267 183 200 139S67 95 0 139Z"/><path class="lq" style="--t:12s;--dl:-2s;--dir:normal" fill="#d9581a" d="M0 145C67 113 133 113 200 145S333 177 400 145S533 113 600 145S733 177 800 145V179C733 221 667 221 600 179S467 137 400 179S267 221 200 179S67 137 0 179Z"/><path class="lq" style="--t:10s;--dl:-6s;--dir:reverse" fill="#f08a45" d="M0 180C67 152 133 152 200 180S333 208 400 180S533 152 600 180S733 208 800 180V214C733 252 667 252 600 214S467 176 400 214S267 252 200 214S67 176 0 214Z"/><path class="lq" style="--t:8s;--dl:-3s;--dir:normal" fill="#ffc49b" d="M0 212C67 188 133 188 200 212S333 236 400 212S533 188 600 212S733 236 800 212V246C733 280 667 280 600 246S467 212 400 246S267 280 200 246S67 212 0 246Z"/>
-<path class="lg-sheet lq" style="--t:11s;--dl:0s;--dir:normal" d="M0 348C67 328 133 328 200 348S333 368 400 348S533 328 600 348S733 368 800 348V392H0Z"/>
-</svg>
-<div class="lg-drops" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <div class="lg-brand"><span><svg viewBox="0 0 991 784" aria-hidden="true"><use href="#xr"/></svg></span>Nexoryn Tech</div>
-      <div class="lg-hello"><h2 id="nx-lt">Welcome Back</h2><p>Pick up right where you left off.</p></div>
-    </div>
-    <div class="lg-body">
-      <form id="nx-alog">
-        <div class="lg-field">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm-8 9c0-4.400 3.600-7 8-7s8 2.600 8 7Z"/></svg>
-          <label><span>Admin ID</span><input name="id" autocomplete="username" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder=" " required></label>
-        </div>
-        <div class="lg-field" id="nx-pwrow">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2h1a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm2 0h6V8a3 3 0 0 0-6 0Z"/></svg>
-          <label><span>Password</span><input name="pw" type="password" autocomplete="current-password" placeholder=" "></label>
-          <button type="button" id="nx-eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.500-6 10-6 10 6 10 6-3.500 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 20 20 4"/></svg></button>
-        </div>
+    <button type="button" class="lg-theme" id="nf-theme" aria-label="Switch light or dark mode"><i><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10Z"/></svg></i></button>
+    <div class="nf-card" data-mode="admin">
+      <div class="nf-tabs" role="group" aria-label="Choose how to enter"><i></i><button type="button" id="nf-admin" aria-pressed="true">Sign in</button><button type="button" id="nf-join" aria-pressed="false">Join</button></div>
+      <button type="button" class="nf-ring" id="nf-ring" aria-label="Continue"><span class="spin"><svg class="arc" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" pathLength="100"/></svg></span><span class="core"><svg viewBox="0 0 991 784" aria-hidden="true"><use href="#xr"/></svg></span></button>
+      <h2 id="nx-lt">Welcome back</h2>
+      <p id="nf-sub">Admin sign in</p>
+      <form id="nx-alog" novalidate>
+        <div class="lg-field" id="nf-idrow"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6Z"/></svg><label><span>Admin ID</span><input name="id" autocomplete="username" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder=" "></label></div>
+        <div class="lg-field" id="nx-pwrow" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V8a4 4 0 0 1 8 0v2"/></svg><label><span>Password</span><input name="pw" type="password" autocomplete="current-password" placeholder=" "></label>
+          <button type="button" id="nx-eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 20 20 4"/></svg></button></div>
         <p id="nx-lerr" role="alert"></p>
-        <button class="lg-main" type="submit">Log in as admin</button>
+        <div class="nf-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+        <button type="submit" class="nf-go" aria-label="Continue as admin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button>
       </form>
-      <div class="lg-or">or</div>
-      <button type="button" class="lg-guest" id="nx-guest">Login as guest</button>
-      <p class="lg-foot">Guests need no details.</p>
+      <form id="nx-glog" novalidate hidden>
+        <div class="lg-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6Z"/></svg><label><span>Your name</span><input name="guest" autocomplete="name" autocapitalize="words" maxlength="60" placeholder=" "></label></div>
+        <p id="nx-gerr" role="alert"></p>
+        <div class="nf-dots" aria-hidden="true"><i class="on"></i><i></i></div>
+        <button type="submit" class="nf-go" id="nx-guest" aria-label="Join as guest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button>
+        <p class="lg-foot">We save your name and IP address.</p>
+      </form>
     </div>
   </div>
 </dialog>
@@ -2143,7 +2129,7 @@ window.NX_CONFIG = {
     $('nx-admin').hidden=!isAdmin();
     $('nx-who').textContent=isAdmin()?'Signed in as admin':session?'Browsing as guest':'';
     $('nx-switch').textContent=isAdmin()?'Log out':'Log in';
-    if(isAdmin())manage();
+    if(isAdmin()){manage();guests();}
     carousel();showReviews();
   }
   function showReviews(){
@@ -2191,6 +2177,19 @@ window.NX_CONFIG = {
     nav.appendChild(prev);nav.appendChild(all);nav.appendChild(next);
     host.appendChild(car);host.appendChild(nav);go(carAt);
   }
+  function guests(){
+    var box=$('nx-guests');if(!live){box.textContent='Connect the database to see guests.';return;}
+    api('/rest/v1/guests?select=*&order=last_seen.desc&limit=200').then(function(rows){
+      box.textContent=rows.length?'':'No guests yet.';
+      rows.forEach(function(g){
+        var p=el('p','',g.name+' · '+g.ip+' · visits: '+g.visits+' · last: '+new Date(g.last_seen).toLocaleString()+' ');
+        p.style.overflowWrap='anywhere';
+        p.appendChild(btn('nx-btn danger','Delete',function(){if(confirm('Delete this guest record?'))drop('guests',g.id).then(guests).catch(function(e){toast(e.message);});}));
+        box.appendChild(p);
+      });
+    }).catch(function(){box.textContent='Guest list is not set up yet. Run guests.sql in Supabase.';});
+  }
+
   /* admin list: swipe actions + drag lift */
   function manage(){
     var box=$('nx-manage');box.textContent='';
@@ -2254,12 +2253,26 @@ window.NX_CONFIG = {
 
   /* login: guest or admin */
   var dlg=$('nx-login'),af=$('nx-alog');
-  /* liquid ripple on the header */
-  var top_=dlg.querySelector('.lg-top');
-  top_.addEventListener('pointerdown',function(e){if(calm())return;var r=top_.getBoundingClientRect(),d=el('span','lg-ripple');d.style.left=e.clientX-r.left+'px';d.style.top=e.clientY-r.top+'px';top_.appendChild(d);setTimeout(function(){d.remove();},900);});
+  /* soft login: tabs, one field at a time, progress ring */
+  var card=dlg.querySelector('.nf-card'),ring=$('nf-ring'),step=1;
+  function dots(form,n){[].forEach.call(form.querySelectorAll('.nf-dots i'),function(d,i){d.className=i===n?'on':i<n?'done':'';});}
+  function arc(n){ring.style.setProperty('--p',Math.min(70,n*5));ring.style.setProperty('--o',n?1:0);}
+  function setStep(n){step=n;$('nf-idrow').hidden=n===2;$('nx-pwrow').hidden=n!==2;dots(af,n-1);$('nf-sub').textContent=n===2?'Enter your password':'Admin sign in';arc(0);}
+  function mode(m){
+    var guest=m==='guest';card.dataset.mode=m;
+    $('nf-admin').setAttribute('aria-pressed',!guest);$('nf-join').setAttribute('aria-pressed',guest);
+    af.hidden=guest;$('nx-glog').hidden=!guest;$('nx-lerr').textContent=$('nx-gerr').textContent='';
+    $('nx-lt').textContent=guest?'Join us':'Welcome back';
+    if(guest){$('nf-sub').textContent='Just your name';arc($('nx-glog').elements.guest.value.length);}else setStep(1);
+  }
+  $('nf-admin').onclick=function(){mode('admin');};
+  $('nf-join').onclick=function(){mode('guest');};
+  ring.onclick=function(){(card.dataset.mode==='guest'?$('nx-glog'):af).requestSubmit();};
+  $('nf-theme').onclick=function(){document.querySelector('.theme').click();};
+  card.addEventListener('input',function(e){arc(e.target.value.length);});
 
   /* animated typing: each letter pops in, and an empty field types its own hint */
-  [[af.elements.id,'Enter your admin ID'],[af.elements.pw,'Enter your password']].forEach(function(pair){
+  [[af.elements.id,'Enter your admin ID'],[af.elements.pw,'Enter your password'],[document.querySelector('#nx-glog input'),'Type your name']].forEach(function(pair){
     var inp=pair[0],text=pair[1];if(calm())return;
     var box=inp.parentNode,layer=el('div','lg-type'),hint=el('i','lg-hint'),old='',n=0,timer;
     layer.setAttribute('aria-hidden','true');hint.setAttribute('aria-hidden','true');box.appendChild(layer);box.appendChild(hint);inp.classList.add('fx');
@@ -2280,9 +2293,10 @@ window.NX_CONFIG = {
     inp.addEventListener('input',function(){draw();type();var row=box.parentNode;row.classList.remove('tap');void row.offsetWidth;row.classList.add('tap');});
     inp.addEventListener('focus',function(){n=0;draw();type();});
     inp.addEventListener('blur',function(){draw();type();});
+    inp.addEventListener('nx-fill',function(){old=inp.value;draw();type();});
     document.addEventListener('selectionchange',function(){if(document.activeElement===inp&&inp.value===old)draw();});
     new MutationObserver(draw).observe(inp,{attributes:true,attributeFilter:['type']});
-    af.addEventListener('reset',function(){setTimeout(function(){old='';draw();type();},0);});
+    inp.form.addEventListener('reset',function(){setTimeout(function(){old='';draw();type();},0);});
   });
 
   /* confirmation tick turns into the logo, then the site opens from inside the logo */
@@ -2341,8 +2355,16 @@ window.NX_CONFIG = {
   }
 
   function login(s){session=s;set('sessionStorage','nx-session',s);resetForm();render();}
-  function ask(){$('nx-lerr').textContent='';af.reset();showPw(false);$('nx-pwrow').hidden=!live;af.elements.pw.required=live;if(!dlg.open)dlg.showModal();}
-  $('nx-guest').onclick=function(){enter({role:'guest'},'Welcome, guest');};
+  function ask(){$('nx-lerr').textContent='';$('nx-gerr').textContent='';$('nx-glog').elements.guest.value=get('localStorage','nx-guest')||'';af.reset();$('nx-glog').elements.guest.dispatchEvent(new Event('nx-fill'));showPw(false);mode('admin');if(!dlg.open)dlg.showModal();}
+  var gf=$('nx-glog');
+  gf.onsubmit=function(e){
+    e.preventDefault();
+    var name=gf.elements.guest.value.replace(/\s+/g,' ').trim();
+    if(name.length<2){$('nx-gerr').textContent='Please type your name.';gf.elements.guest.focus();return;}
+    $('nx-gerr').textContent='';set('localStorage','nx-guest',name);
+    if(live)api('/rest/v1/rpc/log_guest',{method:'POST',json:{guest_name:name}}).catch(function(){}); // never blocks entry
+    enter({role:'guest',name:name},'Welcome, '+name);
+  };
   function showPw(on){af.elements.pw.type=on?'text':'password';$('nx-eye').setAttribute('aria-pressed',on);$('nx-eye').setAttribute('aria-label',on?'Hide password':'Show password');}
   $('nx-eye').onclick=function(){showPw(af.elements.pw.type==='password');};
   dlg.addEventListener('cancel',function(e){if(!session)e.preventDefault();}); // a first-time visitor must choose
@@ -2352,9 +2374,13 @@ window.NX_CONFIG = {
     // forgive spacing, separators and O/0 mix-ups; the password is what protects the account
     var tidy=function(v){return v.toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/O/g,'0');};
     var typed=af.elements.id.value.trim();
-    if(tidy(typed)!==tidy(C.adminId)&&!(C.adminEmail&&typed.toLowerCase()===C.adminEmail.toLowerCase()))return toast('Admin ID not recognised.');
+    var say=function(m){$('nx-lerr').textContent=m;};say('');
+    if(tidy(typed)!==tidy(C.adminId)&&!(C.adminEmail&&typed.toLowerCase()===C.adminEmail.toLowerCase())){setStep(1);return say('Admin ID not recognised.');}
+    if(live&&step===1){setStep(2);af.elements.pw.focus();return;}
+    if(live&&!af.elements.pw.value.trim())return say('Enter your password.');
     var done=function(token){enter({role:'admin',token:token},'Welcome, admin');};
     if(!live)return done();
+    ring.classList.add('busy');arc(14);
     busy(af,api('/auth/v1/token?grant_type=password',{method:'POST',json:{email:C.adminEmail,password:af.elements.pw.value.trim()}}).then(function(a){
       session={role:'guest',token:a.access_token};
       return api('/rest/v1/rpc/is_admin',{method:'POST',json:{}}).then(function(yes){if(!yes)throw new Error('This account is not an admin.');done(a.access_token);})
@@ -2362,7 +2388,7 @@ window.NX_CONFIG = {
     }).catch(function(err){
       if(/failed to fetch|load failed|networkerror/i.test(err.message))throw new Error('Cannot connect. Open your website address in Safari or Chrome, not the file preview.');
       throw err;
-    }));
+    }).finally(function(){ring.classList.remove('busy');}));
   };
   $('nx-switch').onclick=function(){if(isAdmin()){login(null);toast('Logged out',true);ask();}else ask();};
 
@@ -2393,6 +2419,33 @@ window.NX_CONFIG = {
     }
   }
   addEventListener('hashchange',route);
+  /* stay fresh without closing the app */
+  function typing(){
+    var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;
+    return [].some.call(document.querySelectorAll('textarea,input:not([type]),input[type=text],input[type=file]'),function(i){return i.value&&i.offsetParent&&!i.closest('#nx-login');});
+  }
+  var stamp=null,stale=false,busyCheck=false,lastData=Date.now();
+  function newVersion(){
+    if(!/^https?:$/.test(location.protocol)||busyCheck)return;busyCheck=true;
+    fetch(location.pathname+location.search,{method:'HEAD',cache:'no-store'}).then(function(r){
+      var v=r.ok&&(r.headers.get('etag')||r.headers.get('last-modified'));
+      if(!v)return;if(stamp&&stamp!==v)stale=true;stamp=v;
+      if(stale&&!typing()&&!dlg.open)location.reload();
+    }).catch(function(){}).then(function(){busyCheck=false;});
+  }
+  function refresh(){
+    if(document.hidden)return;newVersion();
+    if(Date.now()-lastData>15000&&!typing()&&!isAdmin()){lastData=Date.now();load();}
+  }
+  document.addEventListener('visibilitychange',refresh);
+  addEventListener('pageshow',refresh);addEventListener('online',refresh);
+  setInterval(refresh,60000);newVersion();
+  /* installed app: pull down from the top to refresh */
+  if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){
+    var y0=null;
+    addEventListener('touchstart',function(e){y0=scrollY<=0&&!document.querySelector('dialog[open]')&&e.touches.length===1?e.touches[0].clientY:null;},{passive:true});
+    addEventListener('touchend',function(e){if(y0!==null&&scrollY<=0&&e.changedTouches[0].clientY-y0>160&&!typing())location.reload();y0=null;},{passive:true});
+  }
   render();route();
   if(!session)ask(); // welcome screen comes first
   load().then(function(){if(location.hash.indexOf('#post-')===0)route();});
