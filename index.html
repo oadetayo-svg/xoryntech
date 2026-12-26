@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+window.nxReport=function(m){var b=document.getElementById('nx-err');if(!b){b=document.createElement('div');b.id='nx-err';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:#b3261e;color:#fff;padding:10px;border-radius:10px;font:14px sans-serif';b.onclick=function(){b.remove();};(document.querySelector('dialog[open]')||document.body||document.documentElement).appendChild(b);}b.textContent='Site error (send a screenshot): '+m;};
+addEventListener('error',function(e){if(e.message&&e.message!=='Script error.')window.nxReport(e.message+' (line '+e.lineno+')');});
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff">
@@ -776,6 +780,7 @@ dialog.nx-dlg#nx-login{position:fixed;inset:0;width:100%;min-width:100%;height:1
 </style>
 </head>
 <body>
+<noscript><p style="padding:20px;background:#b3261e;color:#fff">This preview cannot run the site. Open your website address in Safari.</p></noscript>
 <a class="skip" href="#main" onclick="event.preventDefault();var m=document.getElementById('main');m.focus();m.scrollIntoView()">Skip to content</a>
 <div class="liquid" aria-hidden="true"><i style="--x:-10vw;--y:-8vh;--s:52vw;--c1:#ffb27a;--c2:#e2621c;--m:19s;--d:26s;animation-delay:-0s"></i><i style="--x:55vw;--y:4vh;--s:46vw;--c1:#ff8e52;--c2:#b8400f;--m:23s;--d:31s;animation-delay:-3s"></i><i style="--x:8vw;--y:52vh;--s:50vw;--c1:#ffd2b0;--c2:#ff7a3a;--m:21s;--d:28s;animation-delay:-6s"></i><i style="--x:62vw;--y:58vh;--s:44vw;--c1:#e2621c;--c2:#7a1506;--m:25s;--d:34s;animation-delay:-9s"></i><i style="--x:34vw;--y:28vh;--s:34vw;--c1:#ffc9a0;--c2:#f0883f;--m:17s;--d:24s;animation-delay:-12s"></i><b class="ptr"></b></div>
 
@@ -1314,7 +1319,9 @@ dialog.nx-dlg#nx-login{position:fixed;inset:0;width:100%;min-width:100%;height:1
 
   // install as an app
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+    // one-file site: remove any old saved copy so visitors always get the newest page
+    navigator.serviceWorker.getRegistrations().then(function (list) { list.forEach(function (r) { r.unregister(); }); }).catch(function () {});
+    if (window.caches) caches.keys().then(function (keys) { keys.forEach(function (k) { caches.delete(k); }); }).catch(function () {});
   }
   var ib = document.getElementById('install'), tip = document.getElementById('tip'), tipText = document.getElementById('tip-text');
   if (!ib || !tip) return;
@@ -2254,12 +2261,12 @@ window.NX_CONFIG = {
   /* login: guest or admin */
   var dlg=$('nx-login'),af=$('nx-alog');
   /* soft login: tabs, one field at a time, progress ring */
-  var card=dlg.querySelector('.nf-card'),ring=$('nf-ring'),step=1;
+  var nfCard=dlg.querySelector('.nf-card'),ring=$('nf-ring'),step=1;
   function dots(form,n){[].forEach.call(form.querySelectorAll('.nf-dots i'),function(d,i){d.className=i===n?'on':i<n?'done':'';});}
   function arc(n){ring.style.setProperty('--p',Math.min(70,n*5));ring.style.setProperty('--o',n?1:0);}
   function setStep(n){step=n;$('nf-idrow').hidden=n===2;$('nx-pwrow').hidden=n!==2;dots(af,n-1);$('nf-sub').textContent=n===2?'Enter your password':'Admin sign in';arc(0);}
   function mode(m){
-    var guest=m==='guest';card.dataset.mode=m;
+    var guest=m==='guest';nfCard.dataset.mode=m;
     $('nf-admin').setAttribute('aria-pressed',!guest);$('nf-join').setAttribute('aria-pressed',guest);
     af.hidden=guest;$('nx-glog').hidden=!guest;$('nx-lerr').textContent=$('nx-gerr').textContent='';
     $('nx-lt').textContent=guest?'Join us':'Welcome back';
@@ -2267,9 +2274,9 @@ window.NX_CONFIG = {
   }
   $('nf-admin').onclick=function(){mode('admin');};
   $('nf-join').onclick=function(){mode('guest');};
-  ring.onclick=function(){(card.dataset.mode==='guest'?$('nx-glog'):af).requestSubmit();};
+  ring.onclick=function(){(nfCard.dataset.mode==='guest'?$('nx-glog'):af).requestSubmit();};
   $('nf-theme').onclick=function(){document.querySelector('.theme').click();};
-  card.addEventListener('input',function(e){arc(e.target.value.length);});
+  nfCard.addEventListener('input',function(e){arc(e.target.value.length);});
 
   /* animated typing: each letter pops in, and an empty field types its own hint */
   [[af.elements.id,'Enter your admin ID'],[af.elements.pw,'Enter your password'],[document.querySelector('#nx-glog input'),'Type your name']].forEach(function(pair){
@@ -2303,9 +2310,10 @@ window.NX_CONFIG = {
   var entering=false;
   function enter(s,message){
     if(entering)return;
-    function finish(){login(s);if(dlg.open)dlg.close();}
+    function finish(){session=s;set('sessionStorage','nx-session',s);if(dlg.open)dlg.close();try{login(s);}catch(e){window.nxReport(e.message);}}
     if(calm()){finish();toast(message,true);return;}
     entering=true;
+    try{
     if(document.activeElement)document.activeElement.blur();
     var d=el('dialog');d.id='nx-enter';d.setAttribute('aria-label',message);
     var cv=document.createElement('canvas'),mid=el('div','en-mid'),txt=el('div','en-text','Confirmed');txt.setAttribute('role','status');
@@ -2355,6 +2363,7 @@ window.NX_CONFIG = {
       mid.style.transition='opacity .25s';mid.style.opacity=0;
       requestAnimationFrame(frame);
     }
+    }catch(e){var o=$('nx-enter');if(o)o.remove();entering=false;finish();window.nxReport(e.message);}
   }
 
   function login(s){session=s;set('sessionStorage','nx-session',s);resetForm();render();}
