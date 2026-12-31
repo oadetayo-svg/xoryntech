@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1184,7 +1185,7 @@ dialog.nx-dlg#nx-login.drag{transform:translateX(-105%);box-shadow:24px 0 50px r
     <div class="nx-wrap nx-legal">
       <a class="back" href="#top">&larr; Back to home</a>
       <h2>Privacy policy</h2>
-      <p>Last updated: 30 December 2026. This explains how Nexoryn Tech handles your information, in line with the Nigeria Data Protection Act 2023.</p>
+      <p>Last updated: 31 December 2026. This explains how Nexoryn Tech handles your information, in line with the Nigeria Data Protection Act 2023.</p>
       <h3>What we collect</h3>
       <ul>
         <li><b>Comments and reviews:</b> the name, text and rating you submit. These are public.</li>
@@ -1192,7 +1193,7 @@ dialog.nx-dlg#nx-login.drag{transform:translateX(-105%);box-shadow:24px 0 50px r
         <li><b>Contact and quotes:</b> what you send us by email or WhatsApp. The contact form opens your own email app.</li>
       </ul>
       <h3>Why we use it</h3><p>To show your feedback, answer enquiries, prevent misuse and run the website. We do not sell your information and we do not use advertising trackers.</p>
-      <h3>Who helps us</h3><p>Our website host and Supabase (database and image storage) process data for us. Fonts and the PDF tool load from Google Fonts and cdnjs, which receive your IP address. If prices are shown in a currency other than naira, exchange rates load from ExchangeRate-API, which also receives your IP address. We pick the currency from your device time zone and remember your choice on your device. WhatsApp, email and Pinterest have their own policies. Some of these providers may process data outside Nigeria.</p>
+      <h3>Who helps us</h3><p>Our website host and Supabase (database and image storage) process data for us. Fonts and the PDF tool load from Google Fonts and cdnjs, which receive your IP address. If prices are shown in a currency other than naira, exchange rates load from ExchangeRate-API, which also receives your IP address. We pick the currency from your device time zone and remember your choice on your device. We use GoatCounter to count visits without cookies. It receives details such as the page visited, the referring site, your browser, screen size and approximate country. WhatsApp, email and Pinterest have their own policies. Some of these providers may process data outside Nigeria.</p>
       <h3>How long we keep it</h3><p>Public posts, comments and reviews stay until removed by you on request or by us. Enquiries are kept only as long as needed for the work and our records.</p>
       <h3>Your rights</h3><p>You can ask to see, correct or delete your information, or object to its use. Email <a href="mailto:macyetp@gmail.com">macyetp@gmail.com</a>. You may also complain to the Nigeria Data Protection Commission.</p>
     </div>
@@ -2276,5 +2277,157 @@ window.NX_CONFIG = {
   });
 })();
 </script>
+<!-- NEXORYN OWNER LOGIN: paste this whole block just above </body> -->
+<style>
+#nx-acct{width:46px;height:46px;flex:none;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;font:800 1rem var(--head)}
+#nx-acct.on{background:var(--grad);color:#fff;border-color:transparent}
+#nx-admin .nx-form input,#nx-admin .nx-form textarea{border-color:var(--line)}
+.nx-reply{margin:8px 0 0;padding:8px 12px;border-left:3px solid var(--brand);background:var(--tint);border-radius:8px;flex-basis:100%;white-space:pre-line}
+#nx-feed .nx-comments li{flex-wrap:wrap;justify-content:flex-start}
+@media (max-width:1400px){header .install.show{display:none}}
+@media (max-width:480px){#nx-acct{width:40px;height:40px}}
+</style>
+<dialog class="nx-dlg" id="nx-admin" aria-label="Nexoryn Tech account">
+  <form class="nx-form" id="nx-in">
+    <h3>Nexoryn Tech login</h3>
+    <label>Nexoryn Tech ID<input name="id" autocomplete="username" required></label>
+    <label>Password<input name="pw" type="password" autocomplete="current-password" required></label>
+    <p class="note" role="alert"></p>
+    <button class="nx-btn main">Log in</button><button type="button" class="nx-btn" data-x>Close</button>
+  </form>
+  <form class="nx-form" id="nx-new" hidden>
+    <h3>New blog post</h3>
+    <label>Title<input name="title" maxlength="120" required></label>
+    <label>Text<textarea name="body" maxlength="3000"></textarea></label>
+    <label>Picture (optional)<input name="pic" type="file" accept="image/*"></label>
+    <p class="note" role="alert">To reply, open the Blog or Reviews and tap Reply.</p>
+    <button class="nx-btn main">Publish post</button><button type="button" class="nx-btn" data-x>Close</button>
+    <button type="button" class="nx-btn danger" id="nx-out">Log out</button>
+  </form>
+</dialog>
+<script>
+// the page calls busy() but never defines it, which stops comments and reviews posting
+window.busy = window.busy || function (f, p) {
+  var b = f.querySelector('[type=submit],button'); b.disabled = true;
+  p.catch(function (e) { alert(e.message); }).then(function () { b.disabled = false; });
+};
+(function () {
+  var C = window.NX_CONFIG, base = C.url.replace(/\/+$/, ''), KEY = 'nx-owner';
+  var $ = function (id) { return document.getElementById(id); };
+  var data = { comments: [], reviews: [] };
+  function session() {
+    try { var s = JSON.parse(sessionStorage.getItem(KEY)); return s && s.exp > Date.now() ? s : null; } catch (e) { return null; }
+  }
+  function call(path, o) {
+    o = o || {}; var s = session(), h = { apikey: C.key };
+    if (s) h.Authorization = 'Bearer ' + s.token;
+    if (o.json) { h['Content-Type'] = 'application/json'; o.body = JSON.stringify(o.json); }
+    for (var k in o.headers || {}) h[k] = o.headers[k];
+    return fetch(base + path, { method: o.method || 'GET', headers: h, body: o.body }).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (d) {
+        if (!r.ok) throw new Error((d && (d.message || d.msg || d.error_description)) || 'Request failed');
+        return d;
+      });
+    });
+  }
+
+  var btn = document.createElement('button');
+  btn.id = 'nx-acct'; btn.type = 'button';
+  var menu = document.querySelector('.menu-btn'); menu.parentNode.insertBefore(btn, menu);
+  var dlg = $('nx-admin'), inF = $('nx-in'), newF = $('nx-new');
+  function paint() {
+    var on = !!session();
+    btn.className = on ? 'on' : '';
+    btn.setAttribute('aria-label', on ? 'Nexoryn Tech account' : 'Log in');
+    btn.innerHTML = on ? 'N' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg>';
+    inF.hidden = on; newF.hidden = !on;
+  }
+  btn.onclick = function () { paint(); dlg.showModal(); };
+  dlg.addEventListener('click', function (e) { if (e.target.hasAttribute('data-x')) dlg.close(); });
+  $('nx-out').onclick = function () { sessionStorage.removeItem(KEY); location.reload(); };
+
+  inF.onsubmit = function (e) {
+    e.preventDefault();
+    var id = inF.elements.id.value.trim(), note = inF.querySelector('.note');
+    if (id.toUpperCase() !== C.adminId.toUpperCase() && id.toLowerCase() !== C.adminEmail.toLowerCase()) {
+      note.textContent = 'That is not the Nexoryn Tech ID.'; return;
+    }
+    note.textContent = 'Checking…';
+    call('/auth/v1/token?grant_type=password', { method: 'POST', json: { email: C.adminEmail, password: inF.elements.pw.value } })
+      .then(function (d) {
+        sessionStorage.setItem(KEY, JSON.stringify({ token: d.access_token, exp: Date.now() + d.expires_in * 1000 }));
+        inF.reset(); note.textContent = ''; paint(); redraw();
+      }).catch(function (err) { note.textContent = err.message; });
+  };
+
+  newF.onsubmit = function (e) {
+    e.preventDefault();
+    var f = newF.elements, note = newF.querySelector('.note'), pic = f.pic.files[0];
+    if (!session()) { paint(); return; }
+    note.textContent = 'Publishing…';
+    var upload = Promise.resolve(null);
+    if (pic) {
+      var name = Date.now() + '.' + (pic.type.split('/')[1] || 'jpg');
+      upload = call('/storage/v1/object/blog/' + name, { method: 'POST', body: pic, headers: { 'Content-Type': pic.type } })
+        .then(function () { return base + '/storage/v1/object/public/blog/' + name; });
+    }
+    upload.then(function (url) {
+      var title = f.title.value.trim();
+      return call('/rest/v1/posts', { method: 'POST', json: { title: title, body: f.body.value.trim(), image: url, alt: title, position: Math.floor(Date.now() / 1000) } });
+    }).then(function () { location.hash = '#blog'; location.reload(); })
+      .catch(function (err) { note.textContent = 'Not published: ' + err.message; });
+  };
+
+  // show replies to everyone, and Reply buttons to the owner
+  function decorate(host, table, item) {
+    if (host.dataset.nx) return; host.dataset.nx = 1;
+    var box = document.createElement('div'); box.className = 'nx-reply';
+    function show() { box.textContent = 'Nexoryn Tech: ' + item.reply; box.hidden = !item.reply; }
+    show(); host.appendChild(box);
+    if (!session()) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'nx-btn'; b.textContent = 'Reply';
+    b.onclick = function () {
+      var text = prompt('Your reply as Nexoryn Tech', item.reply || '');
+      if (text === null) return;
+      call('/rest/v1/' + table + '?id=eq.' + item.id, { method: 'PATCH', json: { reply: text.trim() || null }, headers: { Prefer: 'return=representation' } })
+        .then(function (rows) {
+          if (!rows || !rows.length) throw new Error('Not saved. Log in again.');
+          item.reply = text.trim(); show();
+        }).catch(function (err) { alert(err.message); });
+    };
+    host.appendChild(b);
+  }
+  function apply() {
+    data.comments.forEach(function (c) {
+      var post = $('post-' + c.post_id); if (!post) return;
+      var li = [].find.call(post.querySelectorAll('.nx-comments li:not([data-nx])'), function (x) { return x.firstChild.textContent === c.name + ' ' + c.body; });
+      if (li) decorate(li, 'comments', c);
+    });
+    var cards = document.querySelectorAll('#nx-reviews article');
+    data.reviews.forEach(function (r, i) { if (cards[i]) decorate(cards[i].querySelector('.nx-body'), 'reviews', r); });
+  }
+  var watch = new MutationObserver(function () {
+    watch.disconnect();
+    fetchReplies();
+  });
+  function observe() { ['nx-feed', 'nx-reviews'].forEach(function (id) { watch.observe($(id), { childList: true }); }); }
+  function fetchReplies() {
+    return Promise.all([
+      call('/rest/v1/comments?select=*&order=created_at.asc'),
+      call('/rest/v1/reviews?select=*&order=created_at.desc')
+    ]).then(function (r) { data.comments = r[0]; data.reviews = r[1]; apply(); })
+      .catch(function () {}).then(observe);
+  }
+  function redraw() {
+    document.querySelectorAll('#nx-feed [data-nx], #nx-reviews [data-nx]').forEach(function (h) {
+      h.querySelectorAll(':scope > .nx-reply, :scope > button.nx-btn').forEach(function (x) { x.remove(); });
+      delete h.dataset.nx;
+    });
+    apply();
+  }
+  paint(); fetchReplies();
+})();
+</script>
+<script data-goatcounter="https://nexoryntech.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
