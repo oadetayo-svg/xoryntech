@@ -950,7 +950,7 @@ dialog.nx-dlg#nx-login.drag{transform:translateX(-105%);box-shadow:24px 0 50px r
     <div class="nx-wrap" style="padding:0">
       <h2 data-decode>Customer reviews</h2>
       <div class="nx-score"><span id="nx-avg"></span><span><span class="nx-gold" id="nx-avgstars" aria-hidden="true"></span><br><small id="nx-count"></small></span></div>
-      <div id="nx-reviews"></div>
+      <div id="nx-reviews"><div class="nx-card sk-card" aria-hidden="true"><i class="sk sk-line" style="width:40%"></i><i class="sk sk-line"></i><i class="sk sk-line" style="width:65%"></i></div><div class="nx-card sk-card" aria-hidden="true"><i class="sk sk-line" style="width:40%"></i><i class="sk sk-line"></i><i class="sk sk-line" style="width:65%"></i></div></div>
       <form class="nx-form nx-card" id="nx-review" style="padding:18px">
         <fieldset class="nx-stars"><legend>Your rating</legend>
           <input type="radio" name="rating" id="s5" value="5" required><label for="s5" title="5 stars">&#9733;<span class="nx-sr">5 stars</span></label>
@@ -1166,7 +1166,7 @@ dialog.nx-dlg#nx-login.drag{transform:translateX(-105%);box-shadow:24px 0 50px r
       <a class="back" href="#top">&larr; Back to home</a>
       <h2 data-decode>Our latest work</h2>
       <p class="lead">Like, comment and share the projects we have done.</p>
-      <div id="nx-feed" aria-live="polite"></div>
+      <div id="nx-feed" aria-live="polite"><div class="nx-card sk-card" aria-hidden="true"><i class="sk sk-line" style="width:45%"></i><i class="sk sk-img"></i><i class="sk sk-line" style="width:70%"></i><i class="sk sk-line"></i></div><div class="nx-card sk-card" aria-hidden="true"><i class="sk sk-line" style="width:45%"></i><i class="sk sk-img"></i><i class="sk sk-line" style="width:70%"></i><i class="sk sk-line"></i></div></div>
     </div>
   </section>
 
@@ -2291,6 +2291,12 @@ window.NX_CONFIG = {
 .nx-replyform{flex-basis:100%;width:100%}
 .nx-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .nx-tools[hidden]{display:none}
+.sk{display:block;border-radius:8px;background:linear-gradient(90deg,var(--line) 30%,var(--tint) 50%,var(--line) 70%) 0 0/300% 100%;animation:sk 1.4s linear infinite}
+.sk-card{padding:18px;display:grid;gap:12px;margin-bottom:16px}
+.sk-line{height:14px}.sk-img{aspect-ratio:4/3}.sk-num{height:20px;width:36px;margin:0 auto 4px;display:block}.sk-tile{aspect-ratio:1}
+#nx-pavg .sk{display:inline-block;width:100px}
+@keyframes sk{from{background-position:100% 0}to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
 #nx-admin #nx-menu{max-width:640px;margin:0 auto;width:100%;text-align:center}
 #nx-admin #nx-menu[hidden]{display:none}
 .nx-top{display:flex;justify-content:space-between;align-items:center;width:100%}
@@ -2393,6 +2399,8 @@ window.busy = window.busy || function (f, p) {
     setTimeout(function () { (to === 'blog' ? make : $('reviews')).scrollIntoView({ block: 'start' }); }, 80);
   });
   function profile() {
+    ['nx-sp', 'nx-sl', 'nx-sc', 'nx-sr', 'nx-pavg'].forEach(function (id) { $(id).innerHTML = '<i class="sk sk-num"></i>'; });
+    $('nx-grid').innerHTML = new Array(7).join('<i class="sk sk-tile"></i>');
     $('nx-upload').onclick = function () { $('nx-menu').hidden = true; newF.hidden = false; };
     Promise.all([
       call('/rest/v1/posts?select=id,title,image,likes&order=position.desc'),
@@ -2413,7 +2421,7 @@ window.busy = window.busy || function (f, p) {
         else a.textContent = x.title;
         grid.appendChild(a);
       });
-    }).catch(function () { $('nx-pavg').textContent = 'Could not load your status. Log in again.'; });
+    }).catch(function () { ['nx-sp', 'nx-sl', 'nx-sc', 'nx-sr'].forEach(function (id) { $(id).textContent = '–'; }); $('nx-grid').textContent = ''; $('nx-pavg').textContent = 'Could not load your status. Log in again.'; });
   }
   function paint() {
     var on = !!session();
