@@ -2604,6 +2604,15 @@ window.busy = window.busy || function (f, p) {
     var r = atob(t.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((t.length + 3) % 4));
     return Uint8Array.from(r, function (c) { return c.charCodeAt(0); });
   }
+  // fail with a clear message instead of waiting forever
+  function limit(p, msg) {
+    return Promise.race([p, new Promise(function (_, no) { setTimeout(function () { no(new Error(msg)); }, 20000); })]);
+  }
+  function worker() {
+    return navigator.serviceWorker.register('sw.js').catch(function (e) {
+      throw new Error('Could not load sw.js. Check that it is on GitHub beside index.html. (' + e.message + ')');
+    }).then(function () { return limit(navigator.serviceWorker.ready, 'sw.js did not start. Close the app fully, reopen it and try again.'); });
+  }
   btn.onclick = function () {
     if (!can) { note.textContent = 'On iPhone, first add this site to your Home Screen (Share, then Add to Home Screen), open it from that icon and try again.'; return; }
     var owner = JSON.parse(sessionStorage.getItem('nx-owner') || 'null');
@@ -2612,9 +2621,10 @@ window.busy = window.busy || function (f, p) {
     btn.disabled = true; note.textContent = 'Setting up…';
     asked.then(function (p) {
       if (p !== 'granted') throw new Error('Notifications are blocked. Allow them in your phone settings.');
-      return Promise.all([navigator.serviceWorker.ready, fetch(C.url + '/functions/v1/notify').then(function (r) { return r.json(); })]);
+      return Promise.all([worker(), limit(fetch(C.url + '/functions/v1/notify').then(function (r) { return r.json(); }), 'No answer from the server. Check your internet and retry.')]);
     }).then(function (r) {
-      return r[0].pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(r[1].key) });
+      note.textContent = 'Registering this phone…';
+      return limit(r[0].pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(r[1].key) }), 'The phone did not finish registering. Restart the phone and try again.');
     }).then(function (sub) {
       return fetch(C.url + '/rest/v1/push_subs?on_conflict=endpoint', { method: 'POST',
         headers: { apikey: C.key, Authorization: 'Bearer ' + owner.token, 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=minimal' },
