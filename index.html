@@ -2,6 +2,79 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- NEXORYN STAY LOGGED IN: paste directly below <meta charset="utf-8"> -->
+<script>
+(function () {
+  var KEY = 'nx-owner', LONG = 315360000, realFetch = window.fetch.bind(window), pending = null;
+  function read() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
+  function write(r) { try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) {} }
+  // tell the rest of the site that this device is logged in
+  function mirror(token) { try { sessionStorage.setItem(KEY, JSON.stringify({ token: token, exp: Date.now() + LONG * 1000 })); } catch (e) {} }
+  function record(d, base, key) {
+    return { token: d.access_token, refresh: d.refresh_token, exp: Date.now() + d.expires_in * 1000, base: base, key: key };
+  }
+  function forget() { try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); } catch (e) {} }
+
+  // get a new access token shortly before the old one expires
+  function renew() {
+    var r = read();
+    if (!r || r.exp - 60000 > Date.now()) return Promise.resolve(r);
+    return realFetch(r.base + '/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST', headers: { apikey: r.key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: r.refresh })
+    }).then(function (res) {
+      if (res.ok) return res.json().then(function (d) { var n = record(d, r.base, r.key); write(n); mirror(n.token); return n; });
+      // the server rejected this device (password changed or session removed)
+      if (res.status === 400 || res.status === 401 || res.status === 403) { forget(); location.reload(); }
+      return read();
+    }).catch(function () { return r; }); // offline: stay logged in and try later
+  }
+  function fresh() {
+    if (!pending) {
+      pending = (navigator.locks ? navigator.locks.request(KEY, renew) : renew())
+        .then(function (r) { pending = null; return r; }, function () { pending = null; return read(); });
+    }
+    return pending;
+  }
+
+  window.fetch = function (url, o) {
+    var u = String(url), h = o && o.headers;
+    // at login: save this device
+    if (u.indexOf('/auth/v1/token?grant_type=password') > -1) {
+      return realFetch(url, o).then(function (res) {
+        if (!res.ok) return res;
+        return res.json().then(function (d) {
+          write(record(d, u.split('/auth/')[0], h.apikey));
+          d.expires_in = LONG;
+          return new Response(JSON.stringify(d), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        });
+      });
+    }
+    // later requests: always send a current token
+    if (h && h.Authorization && read()) {
+      return fresh().then(function (r) {
+        if (r) h.Authorization = 'Bearer ' + r.token;
+        return realFetch(url, o);
+      });
+    }
+    return realFetch(url, o);
+  };
+
+  var saved = read();
+  if (saved) mirror(saved.token);
+
+  // only the Log out button signs this device out
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('#nx-out')) return;
+    var r = read();
+    if (r) realFetch(r.base + '/auth/v1/logout?scope=local', { method: 'POST', keepalive: true, headers: { apikey: r.key, Authorization: 'Bearer ' + r.token } }).catch(function () {});
+    forget();
+  }, true);
+  addEventListener('storage', function (e) {
+    if (e.key === KEY && !e.newValue) { forget(); location.reload(); }
+  });
+})();
+</script>
 <script>
 window.nxReport=function(m){var b=document.getElementById('nx-err');if(!b){b=document.createElement('div');b.id='nx-err';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:#b3261e;color:#fff;padding:10px;border-radius:10px;font:14px sans-serif';b.onclick=function(){b.remove();};(document.querySelector('dialog[open]')||document.body||document.documentElement).appendChild(b);}b.textContent='Site error (send a screenshot): '+m;};
 addEventListener('error',function(e){if(e.message&&e.message!=='Script error.')window.nxReport(e.message+' (line '+e.lineno+')');});
@@ -950,7 +1023,7 @@ dialog.nx-dlg#nx-login.drag{transform:translateX(-105%);box-shadow:24px 0 50px r
     <div class="nx-wrap" style="padding:0">
       <h2 data-decode>Customer reviews</h2>
       <div class="nx-score"><span id="nx-avg"></span><span><span class="nx-gold" id="nx-avgstars" aria-hidden="true"></span><br><small id="nx-count"></small></span></div>
-      <div id="nx-reviews"><div class="nx-card sk-card" aria-hidden="true"><i class="sk sk-line" style="width:40%"></i><i class="sk sk-line"></i><i class="sk sk-line" style="width:65%"></i></div><div class="nx-card sk-card" aria-hidden="true"><i class="sk sk-line" style="width:40%"></i><i class="sk sk-line"></i><i class="sk sk-line" style="width:65%"></i></div></div>
+      <div id="nx-reviews"></div>
       <form class="nx-form nx-card" id="nx-review" style="padding:18px">
         <fieldset class="nx-stars"><legend>Your rating</legend>
           <input type="radio" name="rating" id="s5" value="5" required><label for="s5" title="5 stars">&#9733;<span class="nx-sr">5 stars</span></label>
@@ -1166,7 +1239,7 @@ dialog.nx-dlg#nx-login.drag{transform:translateX(-105%);box-shadow:24px 0 50px r
       <a class="back" href="#top">&larr; Back to home</a>
       <h2 data-decode>Our latest work</h2>
       <p class="lead">Like, comment and share the projects we have done.</p>
-      <div id="nx-feed" aria-live="polite"><div class="nx-card sk-card" aria-hidden="true"><i class="sk sk-line" style="width:45%"></i><i class="sk sk-img"></i><i class="sk sk-line" style="width:70%"></i><i class="sk sk-line"></i></div><div class="nx-card sk-card" aria-hidden="true"><i class="sk sk-line" style="width:45%"></i><i class="sk sk-img"></i><i class="sk sk-line" style="width:70%"></i><i class="sk sk-line"></i></div></div>
+      <div id="nx-feed" aria-live="polite"></div>
     </div>
   </section>
 
@@ -1206,7 +1279,7 @@ dialog.nx-dlg#nx-login.drag{transform:translateX(-105%);box-shadow:24px 0 50px r
       <a class="back" href="#top">&larr; Back to home</a>
       <h2>Cookie policy</h2>
       <p>Last updated: 25 December 2026. We do not set advertising or tracking cookies. We use your browser's storage, which works in a similar way.</p>
-      <h3>Essential</h3><ul><li>Your cookie choice.</li><li>A note that you have seen the welcome screen, until you close the tab.</li><li>A random ID and your liked posts, only if you like something.</li><li>Files the installed app saves so the site can load.</li></ul>
+      <h3>Essential</h3><ul><li>Your cookie choice.</li><li>If you are the site owner, your login on each device until you log out.</li><li>A note that you have seen the welcome screen, until you close the tab.</li><li>A random ID and your liked posts, only if you like something.</li><li>Files the installed app saves so the site can load.</li></ul>
       <h3>Optional: preferences</h3><ul><li>Light or dark mode.</li><li>The name you typed on your last comment.</li></ul>
       <h3>Your choice</h3><p>Choose "Essential only" and we will not save preferences. You can change your choice at any time, or clear your browser's site data.</p>
       <p><button type="button" class="nx-btn" data-consent-open>Cookie settings</button></p>
@@ -2289,27 +2362,6 @@ window.NX_CONFIG = {
 #nx-feed .nx-comments li>.nx-av{width:32px;height:32px}
 .nx-comments .nx-t{flex:1;min-width:0}
 .nx-replyform{flex-basis:100%;width:100%}
-.nx-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.nx-tools[hidden]{display:none}
-.sk{display:block;border-radius:8px;background:linear-gradient(90deg,var(--line) 30%,var(--tint) 50%,var(--line) 70%) 0 0/300% 100%;animation:sk 1.4s linear infinite}
-.sk-card{padding:18px;display:grid;gap:12px;margin-bottom:16px}
-.sk-line{height:14px}.sk-img{aspect-ratio:4/3}.sk-num{height:20px;width:36px;margin:0 auto 4px;display:block}.sk-tile{aspect-ratio:1}
-#nx-pavg .sk{display:inline-block;width:100px}
-@keyframes sk{from{background-position:100% 0}to{background-position:0 0}}
-@media (prefers-reduced-motion:reduce){.sk{animation:none}}
-#nx-admin #nx-menu{max-width:640px;margin:0 auto;width:100%;text-align:center}
-#nx-admin #nx-menu[hidden]{display:none}
-.nx-top{display:flex;justify-content:space-between;align-items:center;width:100%}
-#nx-menu .nx-top .nx-btn{display:inline-flex;align-items:center;gap:6px;width:auto;margin:0}
-.nx-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
-#nx-menu>.nx-face{width:130px;height:130px;align-self:center;border:3px solid var(--brand)}
-#nx-menu .nx-role,#nx-menu .nx-rating{margin:0;text-align:center}
-#nx-menu .nx-gold{font-size:1.5rem}
-.nx-stats{display:grid;grid-template-columns:repeat(4,1fr);list-style:none;margin:6px 0;padding:12px 0;border-block:1px solid var(--line);font-size:.8rem}
-.nx-stats b{display:block;font-size:1.3rem}
-#nx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-#nx-grid a{aspect-ratio:1;overflow:hidden;background:var(--tint);display:grid;place-items:center;font-size:.8rem;color:inherit}
-#nx-grid img{width:100%;height:100%;object-fit:cover}
 #nx-acct.on{border:2.5px solid var(--brand)}
 #nx-admin.nx-dlg{position:fixed;inset:0;margin:0;width:100%;max-width:100%;height:100%;height:100dvh;max-height:100%;border:0;border-radius:0;padding:24px;overflow:auto}
 #nx-admin[open]{display:flex;flex-direction:column}
@@ -2335,15 +2387,13 @@ window.NX_CONFIG = {
     <button class="nx-btn main">Log in</button><button type="button" class="nx-btn" data-x>Close</button>
   </form>
   <div class="nx-form" id="nx-menu" hidden>
-    <div class="nx-top"><button type="button" class="nx-btn" id="nx-push" aria-label="Enable notifications"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 22h4"/></svg><span>Off</span></button><button type="button" class="nx-btn" data-x id="nx-exit">✕ Exit</button></div>
-    <span class="nx-face" role="img" aria-label="Nexoryn Tech"></span>
-    <h3>Nexoryn Tech</h3>
-    <p class="nx-role">Admin</p>
-    <p class="nx-rating"><span class="nx-gold" id="nx-pstars"></span> <span id="nx-pavg"></span></p>
-    <ul class="nx-stats"><li><b id="nx-sp">–</b>Posts</li><li><b id="nx-sl">–</b>Likes</li><li><b id="nx-sc">–</b>Comments</li><li><b id="nx-sr">–</b>Reviews</li></ul>
-    <div class="nx-pair"><button type="button" class="nx-btn main" id="nx-upload">Upload a post</button><button type="button" class="nx-btn" data-go="reviews">Reviews</button></div>
+    <span class="nx-face"></span>
+    <h3>Where do you want to go?</h3>
+    <button type="button" class="nx-btn main" data-go="blog">Posts and comments</button>
+    <button type="button" class="nx-btn main" data-go="reviews">Reviews</button>
+    <button type="button" class="nx-btn" id="nx-push">Enable notifications</button>
     <p class="note" id="nx-push-note" role="status"></p>
-    <div id="nx-grid"></div>
+    <button type="button" class="nx-btn" data-x>Close</button>
     <button type="button" class="nx-btn danger" id="nx-out">Log out</button>
   </div>
   <form class="nx-form" id="nx-new" hidden>
@@ -2398,34 +2448,8 @@ window.busy = window.busy || function (f, p) {
     dlg.close(); location.hash = '#' + to;
     setTimeout(function () { (to === 'blog' ? make : $('reviews')).scrollIntoView({ block: 'start' }); }, 80);
   });
-  function profile() {
-    ['nx-sp', 'nx-sl', 'nx-sc', 'nx-sr', 'nx-pavg'].forEach(function (id) { $(id).innerHTML = '<i class="sk sk-num"></i>'; });
-    $('nx-grid').innerHTML = new Array(7).join('<i class="sk sk-tile"></i>');
-    $('nx-upload').onclick = function () { $('nx-menu').hidden = true; newF.hidden = false; };
-    Promise.all([
-      call('/rest/v1/posts?select=id,title,image,likes&order=position.desc'),
-      call('/rest/v1/comments?select=id'),
-      call('/rest/v1/reviews?select=rating')
-    ]).then(function (r) {
-      var posts = r[0], n = r[2].length, avg = n ? r[2].reduce(function (t, x) { return t + x.rating; }, 0) / n : 0;
-      $('nx-sp').textContent = posts.length;
-      $('nx-sl').textContent = posts.reduce(function (t, x) { return t + (x.likes || 0); }, 0);
-      $('nx-sc').textContent = r[1].length; $('nx-sr').textContent = n;
-      $('nx-pstars').textContent = '★★★★★'.slice(0, Math.round(avg)) + '☆☆☆☆☆'.slice(Math.round(avg));
-      $('nx-pavg').textContent = n ? avg.toFixed(1) + ' out of 5' : 'No reviews yet';
-      var grid = $('nx-grid'); grid.textContent = '';
-      posts.forEach(function (x) {
-        var a = document.createElement('a'); a.href = '#post-' + x.id; a.setAttribute('aria-label', x.title);
-        a.onclick = function () { dlg.close(); };
-        if (x.image) { var i = document.createElement('img'); i.src = x.image; i.alt = x.title; i.loading = 'lazy'; a.appendChild(i); }
-        else a.textContent = x.title;
-        grid.appendChild(a);
-      });
-    }).catch(function () { ['nx-sp', 'nx-sl', 'nx-sc', 'nx-sr'].forEach(function (id) { $(id).textContent = '–'; }); $('nx-grid').textContent = ''; $('nx-pavg').textContent = 'Could not load your status. Log in again.'; });
-  }
   function paint() {
     var on = !!session();
-    if (on) profile();
     btn.className = on ? 'nx-face on' : '';
     btn.innerHTML = on ? '' : '<svg viewBox="0 0 24 24" width="55%" height="55%" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';
     btn.setAttribute('aria-label', on ? 'Nexoryn Tech account' : 'Log in');
@@ -2463,7 +2487,7 @@ window.busy = window.busy || function (f, p) {
     }
     upload.then(function (url) {
       var title = f.title.value.trim();
-      return call('/rest/v1/posts', { method: 'POST', json: { title: title, body: f.body.value.trim(), image: url, alt: title, position: Date.now() } });
+      return call('/rest/v1/posts', { method: 'POST', json: { title: title, body: f.body.value.trim(), image: url, alt: title, position: Math.floor(Date.now() / 1000) } });
     }).then(function () { location.hash = '#blog'; location.reload(); })
       .catch(function (err) { note.textContent = 'Not published: ' + err.message; });
   };
@@ -2499,44 +2523,7 @@ window.busy = window.busy || function (f, p) {
     };
     host.appendChild(b);
   }
-  // owner tools: edit or delete a post, delete a review
-  function change(method, table, id, json) {
-    return call('/rest/v1/' + table + '?id=eq.' + id, { method: method, json: json, headers: { Prefer: 'return=representation' } })
-      .then(function (rows) { if (!rows || !rows.length) throw new Error('Not saved. Log in again.'); location.reload(); })
-      .catch(function (e) { alert(e.message); });
-  }
-  function button(label, kind, run) {
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'nx-btn' + kind; b.textContent = label; b.onclick = run; return b;
-  }
-  function editPost(card, id, tools) {
-    var body = card.querySelector('.nx-body'), p = body.querySelector(':scope > p');
-    var f = document.createElement('form'); f.className = 'nx-form';
-    f.innerHTML = '<label>Title<input name="title" maxlength="120" required></label><label>Text<textarea name="body" maxlength="3000"></textarea></label><button type="submit" class="nx-btn main">Save changes</button>';
-    f.elements.title.value = body.querySelector('h3').textContent; f.elements.body.value = p ? p.textContent : '';
-    f.appendChild(button('Cancel', '', function () { f.remove(); tools.hidden = false; }));
-    f.onsubmit = function (e) {
-      e.preventDefault(); var t = f.elements.title.value.trim(); if (!t) return;
-      change('PATCH', 'posts', id, { title: t, alt: t, body: f.elements.body.value.trim() });
-    };
-    tools.hidden = true; body.insertBefore(f, tools);
-  }
-  function tools() {
-    if (!session()) return;
-    document.querySelectorAll('#nx-feed article, #nx-reviews article').forEach(function (card) {
-      if (card.querySelector('.nx-tools')) return;
-      var box = document.createElement('div'); box.className = 'nx-tools';
-      var post = card.id.indexOf('post-') === 0, id = post ? card.id.slice(5) : card.dataset.id;
-      if (!id) return;
-      if (post) box.appendChild(button('Edit post', '', function () { editPost(card, id, box); }));
-      box.appendChild(button(post ? 'Delete post' : 'Delete review', ' danger', function () {
-        if (confirm(post ? 'Delete this post with its comments and likes? This cannot be undone.' : 'Delete this review? This cannot be undone.'))
-          change('DELETE', post ? 'posts' : 'reviews', id);
-      }));
-      card.querySelector('.nx-body').appendChild(box);
-    });
-  }
   function apply() {
-    tools();
     data.comments.forEach(function (c) {
       var post = $('post-' + c.post_id); if (!post) return;
       var li = post.querySelector('.nx-comments li[data-id="' + c.id + '"]');
@@ -2690,24 +2677,6 @@ window.busy = window.busy || function (f, p) {
     var r = atob(t.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((t.length + 3) % 4));
     return Uint8Array.from(r, function (c) { return c.charCodeAt(0); });
   }
-  // fail with a clear message instead of waiting forever
-  function limit(p, msg) {
-    return Promise.race([p, new Promise(function (_, no) { setTimeout(function () { no(new Error(msg)); }, 20000); })]);
-  }
-  function worker() {
-    return navigator.serviceWorker.register('sw.js').catch(function (e) {
-      throw new Error('Could not load sw.js. Check that it is on GitHub beside index.html. (' + e.message + ')');
-    }).then(function () { return limit(navigator.serviceWorker.ready, 'sw.js did not start. Close the app fully, reopen it and try again.'); });
-  }
-  function mark(on) {
-    btn.querySelector('span').textContent = on ? 'On' : 'Off';
-    btn.classList.toggle('main', on);
-    btn.setAttribute('aria-label', on ? 'Notifications are on' : 'Enable notifications');
-  }
-  // remember after a refresh: ask the phone whether it is already registered
-  if (can && Notification.permission === 'granted') {
-    navigator.serviceWorker.ready.then(function (r) { return r.pushManager.getSubscription(); }).then(function (sub) { mark(!!sub); }).catch(function () {});
-  }
   btn.onclick = function () {
     if (!can) { note.textContent = 'On iPhone, first add this site to your Home Screen (Share, then Add to Home Screen), open it from that icon and try again.'; return; }
     var owner = JSON.parse(sessionStorage.getItem('nx-owner') || 'null');
@@ -2716,17 +2685,16 @@ window.busy = window.busy || function (f, p) {
     btn.disabled = true; note.textContent = 'Setting up…';
     asked.then(function (p) {
       if (p !== 'granted') throw new Error('Notifications are blocked. Allow them in your phone settings.');
-      return Promise.all([worker(), limit(fetch(C.url + '/functions/v1/notify').then(function (r) { return r.json(); }), 'No answer from the server. Check your internet and retry.')]);
+      return Promise.all([navigator.serviceWorker.ready, fetch(C.url + '/functions/v1/notify').then(function (r) { return r.json(); })]);
     }).then(function (r) {
-      note.textContent = 'Registering this phone…';
-      return limit(r[0].pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(r[1].key) }), 'The phone did not finish registering. Restart the phone and try again.');
+      return r[0].pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(r[1].key) });
     }).then(function (sub) {
       return fetch(C.url + '/rest/v1/push_subs?on_conflict=endpoint', { method: 'POST',
         headers: { apikey: C.key, Authorization: 'Bearer ' + owner.token, 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=minimal' },
         body: JSON.stringify({ endpoint: sub.endpoint, sub: sub.toJSON() }) });
     }).then(function (r) {
       if (!r.ok) throw new Error('Could not save this phone. Log in again and retry.');
-      mark(true); note.textContent = 'Notifications are on for this phone.';
+      note.textContent = 'Notifications are on for this phone.';
     }).catch(function (e) { note.textContent = e.message; }).then(function () { btn.disabled = false; });
   };
 })();
