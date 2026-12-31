@@ -2078,7 +2078,7 @@ window.NX_CONFIG = {
   function card(p){
     var a=el('article','nx-card');a.id='post-'+p.id;a.tabIndex=-1;
     var head=el('div','nx-head'),who=el('div');who.appendChild(el('b','','Nexoryn Tech'));who.appendChild(el('small','',day(p.created_at)));
-    head.appendChild(avatar('N'));head.appendChild(who);a.appendChild(head);
+    var me=avatar('N');me.classList.add('nx-face');head.appendChild(me);head.appendChild(who);a.appendChild(head);
     if(p.image){var img=el('img');img.src=p.image;img.alt=p.alt||p.title;img.loading='lazy';a.appendChild(img);}
     var mine=comments.filter(function(c){return c.post_id===p.id;});
     var liked=(get('localStorage','nx-liked')||[]).indexOf(p.id)>-1;
@@ -2280,7 +2280,16 @@ window.NX_CONFIG = {
 <!-- NEXORYN OWNER LOGIN: paste this whole block just above </body> -->
 <style>
 #nx-acct{width:46px;height:46px;flex:none;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;font:800 1rem var(--head)}
-#nx-acct.on{background:var(--grad);color:#fff;border-color:transparent}
+#nx-acct{padding:0}
+#nx-acct.on{border:2.5px solid var(--brand)}
+#nx-admin.nx-dlg{position:fixed;inset:0;margin:0;width:100%;max-width:100%;height:100%;height:100dvh;max-height:100%;border:0;border-radius:0;padding:24px;overflow:auto}
+#nx-admin[open]{display:flex;flex-direction:column}
+#nx-admin .nx-form{width:100%;max-width:440px;margin:auto}
+#nx-admin h3{text-align:center;margin:0}
+#nx-in>.nx-face{width:110px;height:110px;justify-self:center;border-radius:50%}
+.nx-reply{display:flex;gap:10px;align-items:flex-start}
+.nx-reply[hidden]{display:none}
+.nx-reply>.nx-face{width:34px;height:34px;flex:none;border-radius:50%}
 #nx-admin .nx-form input,#nx-admin .nx-form textarea{border-color:var(--line)}
 .nx-reply{margin:8px 0 0;padding:8px 12px;border-left:3px solid var(--brand);background:var(--tint);border-radius:8px;flex-basis:100%;white-space:pre-line}
 #nx-feed .nx-comments li{flex-wrap:wrap;justify-content:flex-start}
@@ -2289,6 +2298,7 @@ window.NX_CONFIG = {
 </style>
 <dialog class="nx-dlg" id="nx-admin" aria-label="Nexoryn Tech account">
   <form class="nx-form" id="nx-in">
+    <span class="nx-face" role="img" aria-label="Nexoryn Tech"></span>
     <h3>Nexoryn Tech login</h3>
     <label>Nexoryn Tech ID<input name="id" autocomplete="username" required></label>
     <label>Password<input name="pw" type="password" autocomplete="current-password" required></label>
@@ -2315,6 +2325,10 @@ window.busy = window.busy || function (f, p) {
   var C = window.NX_CONFIG, base = C.url.replace(/\/+$/, ''), KEY = 'nx-owner';
   var $ = function (id) { return document.getElementById(id); };
   var data = { comments: [], reviews: [] };
+  // profile picture: the About photo, cropped to the face
+  var photo = document.querySelector('.about .photo img'), css = document.createElement('style');
+  if (photo) css.textContent = '.nx-face{background:#fff url("' + photo.src + '") 52% 53%/173% no-repeat!important;color:transparent!important}';
+  document.head.appendChild(css);
   function session() {
     try { var s = JSON.parse(sessionStorage.getItem(KEY)); return s && s.exp > Date.now() ? s : null; } catch (e) { return null; }
   }
@@ -2337,9 +2351,8 @@ window.busy = window.busy || function (f, p) {
   var dlg = $('nx-admin'), inF = $('nx-in'), newF = $('nx-new');
   function paint() {
     var on = !!session();
-    btn.className = on ? 'on' : '';
+    btn.className = on ? 'nx-face on' : 'nx-face';
     btn.setAttribute('aria-label', on ? 'Nexoryn Tech account' : 'Log in');
-    btn.innerHTML = on ? 'N' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg>';
     inF.hidden = on; newF.hidden = !on;
   }
   btn.onclick = function () { paint(); dlg.showModal(); };
@@ -2382,7 +2395,12 @@ window.busy = window.busy || function (f, p) {
   function decorate(host, table, item) {
     if (host.dataset.nx) return; host.dataset.nx = 1;
     var box = document.createElement('div'); box.className = 'nx-reply';
-    function show() { box.textContent = 'Nexoryn Tech: ' + item.reply; box.hidden = !item.reply; }
+    function show() {
+      var face = document.createElement('span'), text = document.createElement('span'), name = document.createElement('b');
+      face.className = 'nx-face'; name.textContent = 'Nexoryn Tech ';
+      text.appendChild(name); text.appendChild(document.createTextNode(item.reply || ''));
+      box.textContent = ''; box.appendChild(face); box.appendChild(text); box.hidden = !item.reply;
+    }
     show(); host.appendChild(box);
     if (!session()) return;
     var b = document.createElement('button'); b.type = 'button'; b.className = 'nx-btn'; b.textContent = 'Reply';
