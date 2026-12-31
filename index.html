@@ -2289,6 +2289,8 @@ window.NX_CONFIG = {
 #nx-feed .nx-comments li>.nx-av{width:32px;height:32px}
 .nx-comments .nx-t{flex:1;min-width:0}
 .nx-replyform{flex-basis:100%;width:100%}
+.nx-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.nx-tools[hidden]{display:none}
 #nx-acct.on{border:2.5px solid var(--brand)}
 #nx-admin.nx-dlg{position:fixed;inset:0;margin:0;width:100%;max-width:100%;height:100%;height:100dvh;max-height:100%;border:0;border-radius:0;padding:24px;overflow:auto}
 #nx-admin[open]{display:flex;flex-direction:column}
@@ -2450,7 +2452,44 @@ window.busy = window.busy || function (f, p) {
     };
     host.appendChild(b);
   }
+  // owner tools: edit or delete a post, delete a review
+  function change(method, table, id, json) {
+    return call('/rest/v1/' + table + '?id=eq.' + id, { method: method, json: json, headers: { Prefer: 'return=representation' } })
+      .then(function (rows) { if (!rows || !rows.length) throw new Error('Not saved. Log in again.'); location.reload(); })
+      .catch(function (e) { alert(e.message); });
+  }
+  function button(label, kind, run) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'nx-btn' + kind; b.textContent = label; b.onclick = run; return b;
+  }
+  function editPost(card, id, tools) {
+    var body = card.querySelector('.nx-body'), p = body.querySelector(':scope > p');
+    var f = document.createElement('form'); f.className = 'nx-form';
+    f.innerHTML = '<label>Title<input name="title" maxlength="120" required></label><label>Text<textarea name="body" maxlength="3000"></textarea></label><button type="submit" class="nx-btn main">Save changes</button>';
+    f.elements.title.value = body.querySelector('h3').textContent; f.elements.body.value = p ? p.textContent : '';
+    f.appendChild(button('Cancel', '', function () { f.remove(); tools.hidden = false; }));
+    f.onsubmit = function (e) {
+      e.preventDefault(); var t = f.elements.title.value.trim(); if (!t) return;
+      change('PATCH', 'posts', id, { title: t, alt: t, body: f.elements.body.value.trim() });
+    };
+    tools.hidden = true; body.insertBefore(f, tools);
+  }
+  function tools() {
+    if (!session()) return;
+    document.querySelectorAll('#nx-feed article, #nx-reviews article').forEach(function (card) {
+      if (card.querySelector('.nx-tools')) return;
+      var box = document.createElement('div'); box.className = 'nx-tools';
+      var post = card.id.indexOf('post-') === 0, id = post ? card.id.slice(5) : card.dataset.id;
+      if (!id) return;
+      if (post) box.appendChild(button('Edit post', '', function () { editPost(card, id, box); }));
+      box.appendChild(button(post ? 'Delete post' : 'Delete review', ' danger', function () {
+        if (confirm(post ? 'Delete this post with its comments and likes? This cannot be undone.' : 'Delete this review? This cannot be undone.'))
+          change('DELETE', post ? 'posts' : 'reviews', id);
+      }));
+      card.querySelector('.nx-body').appendChild(box);
+    });
+  }
   function apply() {
+    tools();
     data.comments.forEach(function (c) {
       var post = $('post-' + c.post_id); if (!post) return;
       var li = post.querySelector('.nx-comments li[data-id="' + c.id + '"]');
