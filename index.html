@@ -2414,7 +2414,7 @@ window.busy = window.busy || function (f, p) {
     }
     upload.then(function (url) {
       var title = f.title.value.trim();
-      return call('/rest/v1/posts', { method: 'POST', json: { title: title, body: f.body.value.trim(), image: url, alt: title, position: Math.floor(Date.now() / 1000) } });
+      return call('/rest/v1/posts', { method: 'POST', json: { title: title, body: f.body.value.trim(), image: url, alt: title, position: Date.now() } });
     }).then(function () { location.hash = '#blog'; location.reload(); })
       .catch(function (err) { note.textContent = 'Not published: ' + err.message; });
   };
