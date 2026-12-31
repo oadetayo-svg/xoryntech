@@ -2291,6 +2291,17 @@ window.NX_CONFIG = {
 .nx-replyform{flex-basis:100%;width:100%}
 .nx-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .nx-tools[hidden]{display:none}
+#nx-admin #nx-menu{max-width:640px;margin:0 auto;width:100%;text-align:center}
+#nx-admin #nx-menu[hidden]{display:none}
+#nx-menu #nx-exit{justify-self:end;align-self:flex-end}
+#nx-menu>.nx-face{width:130px;height:130px;align-self:center;border:3px solid var(--brand)}
+#nx-menu .nx-role,#nx-menu .nx-rating{margin:0;text-align:center}
+#nx-menu .nx-gold{font-size:1.5rem}
+.nx-stats{display:grid;grid-template-columns:repeat(4,1fr);list-style:none;margin:6px 0;padding:12px 0;border-block:1px solid var(--line);font-size:.8rem}
+.nx-stats b{display:block;font-size:1.3rem}
+#nx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#nx-grid a{aspect-ratio:1;overflow:hidden;background:var(--tint);display:grid;place-items:center;font-size:.8rem;color:inherit}
+#nx-grid img{width:100%;height:100%;object-fit:cover}
 #nx-acct.on{border:2.5px solid var(--brand)}
 #nx-admin.nx-dlg{position:fixed;inset:0;margin:0;width:100%;max-width:100%;height:100%;height:100dvh;max-height:100%;border:0;border-radius:0;padding:24px;overflow:auto}
 #nx-admin[open]{display:flex;flex-direction:column}
@@ -2316,13 +2327,18 @@ window.NX_CONFIG = {
     <button class="nx-btn main">Log in</button><button type="button" class="nx-btn" data-x>Close</button>
   </form>
   <div class="nx-form" id="nx-menu" hidden>
-    <span class="nx-face"></span>
-    <h3>Where do you want to go?</h3>
-    <button type="button" class="nx-btn main" data-go="blog">Posts and comments</button>
-    <button type="button" class="nx-btn main" data-go="reviews">Reviews</button>
+    <button type="button" class="nx-btn" data-x id="nx-exit">✕ Exit</button>
+    <span class="nx-face" role="img" aria-label="Nexoryn Tech"></span>
+    <h3>Nexoryn Tech</h3>
+    <p class="nx-role">Admin</p>
+    <p class="nx-rating"><span class="nx-gold" id="nx-pstars"></span> <span id="nx-pavg"></span></p>
+    <ul class="nx-stats"><li><b id="nx-sp">–</b>Posts</li><li><b id="nx-sl">–</b>Likes</li><li><b id="nx-sc">–</b>Comments</li><li><b id="nx-sr">–</b>Reviews</li></ul>
+    <button type="button" class="nx-btn main" id="nx-upload">Upload a post</button>
+    <button type="button" class="nx-btn" data-go="blog">Posts and comments</button>
+    <button type="button" class="nx-btn" data-go="reviews">Reviews</button>
     <button type="button" class="nx-btn" id="nx-push">Enable notifications</button>
     <p class="note" id="nx-push-note" role="status"></p>
-    <button type="button" class="nx-btn" data-x>Close</button>
+    <div id="nx-grid"></div>
     <button type="button" class="nx-btn danger" id="nx-out">Log out</button>
   </div>
   <form class="nx-form" id="nx-new" hidden>
@@ -2377,8 +2393,32 @@ window.busy = window.busy || function (f, p) {
     dlg.close(); location.hash = '#' + to;
     setTimeout(function () { (to === 'blog' ? make : $('reviews')).scrollIntoView({ block: 'start' }); }, 80);
   });
+  function profile() {
+    $('nx-upload').onclick = function () { $('nx-menu').hidden = true; newF.hidden = false; };
+    Promise.all([
+      call('/rest/v1/posts?select=id,title,image,likes&order=position.desc'),
+      call('/rest/v1/comments?select=id'),
+      call('/rest/v1/reviews?select=rating')
+    ]).then(function (r) {
+      var posts = r[0], n = r[2].length, avg = n ? r[2].reduce(function (t, x) { return t + x.rating; }, 0) / n : 0;
+      $('nx-sp').textContent = posts.length;
+      $('nx-sl').textContent = posts.reduce(function (t, x) { return t + (x.likes || 0); }, 0);
+      $('nx-sc').textContent = r[1].length; $('nx-sr').textContent = n;
+      $('nx-pstars').textContent = '★★★★★'.slice(0, Math.round(avg)) + '☆☆☆☆☆'.slice(Math.round(avg));
+      $('nx-pavg').textContent = n ? avg.toFixed(1) + ' out of 5' : 'No reviews yet';
+      var grid = $('nx-grid'); grid.textContent = '';
+      posts.forEach(function (x) {
+        var a = document.createElement('a'); a.href = '#post-' + x.id; a.setAttribute('aria-label', x.title);
+        a.onclick = function () { dlg.close(); };
+        if (x.image) { var i = document.createElement('img'); i.src = x.image; i.alt = x.title; i.loading = 'lazy'; a.appendChild(i); }
+        else a.textContent = x.title;
+        grid.appendChild(a);
+      });
+    }).catch(function () { $('nx-pavg').textContent = 'Could not load your status. Log in again.'; });
+  }
   function paint() {
     var on = !!session();
+    if (on) profile();
     btn.className = on ? 'nx-face on' : '';
     btn.innerHTML = on ? '' : '<svg viewBox="0 0 24 24" width="55%" height="55%" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';
     btn.setAttribute('aria-label', on ? 'Nexoryn Tech account' : 'Log in');
