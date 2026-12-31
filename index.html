@@ -187,7 +187,8 @@ footer a.link:hover{color:#fff;background:rgba(255,255,255,.14)}
 
 /* strip */
 .strip{border-block:1px solid var(--line);background:var(--soft);padding:18px 0}
-.strip .wrap{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 44px;font:600 1.05rem var(--head);color:var(--brand-2)}
+.strip .wrap{display:flex;flex-wrap:nowrap;justify-content:center;gap:clamp(12px,4vw,44px);font:600 clamp(.75rem,3.6vw,1.05rem) var(--head);white-space:nowrap;color:var(--brand-2)}
+.strip span+span{border-left:1px solid var(--brand-2);padding-left:clamp(12px,4vw,44px)}
 
 /* services */
 .bento{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin-top:52px}
@@ -789,7 +790,7 @@ dialog.nx-dlg#nx-login.drag{transform:translateX(-105%);box-shadow:24px 0 50px r
   <div class="hero">
     <div class="wrap hero-grid">
       <div>
-        <span class="pill"><i></i>Open today, 9:00 am – 5:00 pm</span>
+        <span class="pill"><i></i><span data-hours></span></span>
         <h1>Your vision, <span class="gtext">perfectly designed.</span></h1>
         <p class="sub">Nexoryn Tech turns ideas into powerful visuals and digital experiences that help your brand grow and stand out.</p>
         <div class="cta">
@@ -804,7 +805,7 @@ dialog.nx-dlg#nx-login.drag{transform:translateX(-105%);box-shadow:24px 0 50px r
     </div>
   </div>
 
-  <div class="strip"><div class="wrap"><span>Precision in design and code</span><span>Creative graphic design solutions</span><span>Built for startups and brands</span></div></div>
+  <div class="strip"><div class="wrap"><span>Design &amp; code</span><span>Creative graphics</span><span>For startups</span></div></div>
 
   <section id="services">
     <div class="wrap">
@@ -990,6 +991,7 @@ dialog.nx-dlg#nx-login.drag{transform:translateX(-105%);box-shadow:24px 0 50px r
         <details><summary>What is EMDAV Studio?</summary><p>EMDAV Studio is a partnership owned by Nexoryn Tech and Pi Tech. It is broad in scope, and other staff work under EMDAV.</p></details>
         <details><summary>How much will my project cost?</summary><p>Use our <a href="#calculator">price calculator</a> to get an instant estimate. You can download the quote as a PDF or send it to us on WhatsApp.</p></details>
         <details><summary>How do I start a project?</summary><p>Message us on WhatsApp or send the contact form below. Tell us what you need and we will reply with next steps.</p></details>
+        <details><summary>What are your opening hours?</summary><p>Monday to Saturday: 9:00 am to 10:00 pm. Sunday: 9:00 am to 7:00 pm (Nigerian time).</p></details>
         <details><summary>Where are you based?</summary><p>Federal University Oye-Ekiti, Oye-Are Road, Oye, Nigeria.</p></details>
       </div>
     </div>
@@ -1004,7 +1006,7 @@ dialog.nx-dlg#nx-login.drag{transform:translateX(-105%);box-shadow:24px 0 50px r
           <a class="row" href="https://wa.me/2347083113927"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-13.3 7.9L3 21l1.2-4.5A9 9 0 1 1 21 12Z"/></svg></span><span><b>WhatsApp</b><span>Message us directly</span></span></a>
           <a class="row" href="mailto:macyetp@gmail.com"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span><span><b>Email</b><span>macyetp@gmail.com</span></span></a>
           <a class="row" href="https://www.google.com/maps/search/?api=1&query=Federal+University+Oye-Ekiti" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span><b>Visit us</b><span>Federal University Oye-Ekiti, Oye-Are Road, Oye, Nigeria</span></span></a>
-          <div class="row"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><b>Hours</b><span>Open today, 9:00 am – 5:00 pm</span></span></div>
+          <div class="row"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><b>Hours</b><span><span data-hours></span></span></span></div>
         </div>
       </div>
       <form id="contact-form" class="rv">
@@ -1351,7 +1353,7 @@ dialog.nx-dlg#nx-login.drag{transform:translateX(-105%);box-shadow:24px 0 50px r
   /* ------------------------------------------------------------------
      PRICES: edit everything here. The page and the PDF both read this.
      ------------------------------------------------------------------ */
-  var PRICING = {
+  var PRICING = window.NX_PRICING = {
     whatsapp: '2347083113927',
     designs: [
       { id: 'flyer', group: 'Graphics and branding', name: 'Flyer Design', price: 7000 },
@@ -2071,14 +2073,25 @@ window.NX_CONFIG = {
     }).catch(function(e){loadFailed=true;render();toast('Could not load posts: '+e.message);});
   }
   /* rendering */
-  var avatar=function(name){return el('span','nx-av',(name||'?').trim().charAt(0).toUpperCase());};
+  var avatar=function(name){
+    var h=2166136261,k=String(name||'?').trim().toLowerCase(),i;
+    for(i=0;i<k.length;i++)h=Math.imul(h^k.charCodeAt(i),16777619)>>>0;
+    function pick(a,n){return a[(h>>>n)%a.length];}
+    var hair=pick(['#2b1b12','#111','#6b3f1d','#a8551f','#3d2b6b'],3);
+    var av=el('span','nx-av');av.setAttribute('aria-hidden','true');
+    av.innerHTML='<svg viewBox="0 0 40 40" width="100%" height="100%"><rect width="40" height="40" fill="'+pick(['#f0552e','#2f7d6d','#3b5bdb','#c2255c','#e8a317','#6741d9','#1c7ed6','#5c940d'],0)+'"/>'
+      +'<circle cx="20" cy="23" r="12" fill="'+pick(['#f5cba7','#d9a066','#a86b43','#7a4a2b','#5a3520'],6)+'"/>'
+      +'<path fill="'+hair+'" d="'+pick(['M8 21C7 6 33 6 32 21 27 14 13 14 8 21Z','M7 27C4 3 36 3 33 27L29 16Q20 12 11 16Z','M9 18Q11 7 22 8T32 18Q24 17 20 13 17 18 9 18Z','M8 20a5 5 0 0 1 3-8 6 6 0 0 1 9-4 6 6 0 0 1 9 4 5 5 0 0 1 3 8Q20 11 8 20Z'],9)+'"/>'
+      +'<circle cx="15.500" cy="22" r="1.600" fill="#111"/><circle cx="24.500" cy="22" r="1.600" fill="#111"/>'
+      +'<path fill="none" stroke="#111" stroke-width="1.500" stroke-linecap="round" d="'+pick(['M15 28Q20 32 25 28','M16 29H24','M15 27Q20 35 25 27Z'],12)+'"/></svg>';
+    return av;};
   var day=function(d){return new Date(d).toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'});};
   var ICON={like:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11Z"/>',com:'<path d="M21 12a9 9 0 0 1-13 8l-5 1 1.500-4.500A9 9 0 1 1 21 12Z"/>',share:'<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>'};
   function act(icon,label){var b=btn('nx-act');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[icon]+'</svg>';b.appendChild(el('span','',label));return b;}
   function card(p){
     var a=el('article','nx-card');a.id='post-'+p.id;a.tabIndex=-1;
     var head=el('div','nx-head'),who=el('div');who.appendChild(el('b','','Nexoryn Tech'));who.appendChild(el('small','',day(p.created_at)));
-    var me=avatar('N');me.classList.add('nx-face');head.appendChild(me);head.appendChild(who);a.appendChild(head);
+    var me=el('span','nx-av nx-face');head.appendChild(me);head.appendChild(who);a.appendChild(head);
     if(p.image){var img=el('img');img.src=p.image;img.alt=p.alt||p.title;img.loading='lazy';a.appendChild(img);}
     var mine=comments.filter(function(c){return c.post_id===p.id;});
     var liked=(get('localStorage','nx-liked')||[]).indexOf(p.id)>-1;
@@ -2100,7 +2113,7 @@ window.NX_CONFIG = {
     if(p.body)body.appendChild(el('p','',p.body));
     var ul=el('ul','nx-comments');
     mine.forEach(function(c){
-      var li=el('li'),t=el('span');t.appendChild(el('b','',c.name+' '));t.appendChild(document.createTextNode(c.body));li.appendChild(t);
+      var li=el('li'),t=el('span','nx-t');li.dataset.id=c.id;li.appendChild(avatar(c.name));t.appendChild(el('b','',c.name+' '));t.appendChild(document.createTextNode(c.body));li.appendChild(t);
       ul.appendChild(li);
     });
     panel.appendChild(ul);
@@ -2149,7 +2162,7 @@ window.NX_CONFIG = {
     $('nx-count').textContent=n?'Based on '+n+' review'+(n>1?'s':''):'No reviews yet';
     var box=$('nx-reviews');box.textContent='';
     reviews.forEach(function(r,i){
-      var a=el('article','nx-card'),h=el('div','nx-head'),who=el('div');a.hidden=i>=5;
+      var a=el('article','nx-card'),h=el('div','nx-head'),who=el('div');a.hidden=i>=5;a.dataset.id=r.id;
       who.appendChild(el('b','',r.name));who.appendChild(el('small','',day(r.created_at)));
       var st=el('span','nx-gold','★★★★★'.slice(0,r.rating));st.setAttribute('role','img');st.setAttribute('aria-label',r.rating+' out of 5 stars');who.appendChild(st);
       h.appendChild(avatar(r.name));h.appendChild(who);a.appendChild(h);
@@ -2280,7 +2293,15 @@ window.NX_CONFIG = {
 <!-- NEXORYN OWNER LOGIN: paste this whole block just above </body> -->
 <style>
 #nx-acct{width:46px;height:46px;flex:none;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;font:800 1rem var(--head)}
+.nx-av{overflow:hidden}
 #nx-acct{padding:0}
+.nx-anon{width:90px;height:90px;justify-self:center;display:grid;place-items:center;border:1.5px solid var(--line);border-radius:50%}
+#nx-menu>.nx-face{width:96px;height:96px;justify-self:center;border-radius:50%}
+#nx-menu[hidden],#nx-make[hidden]{display:none}
+#nx-make{display:block;margin:16px auto}
+#nx-feed .nx-comments li>.nx-av{width:32px;height:32px}
+.nx-comments .nx-t{flex:1;min-width:0}
+.nx-replyform{flex-basis:100%;width:100%}
 #nx-acct.on{border:2.5px solid var(--brand)}
 #nx-admin.nx-dlg{position:fixed;inset:0;margin:0;width:100%;max-width:100%;height:100%;height:100dvh;max-height:100%;border:0;border-radius:0;padding:24px;overflow:auto}
 #nx-admin[open]{display:flex;flex-direction:column}
@@ -2298,21 +2319,28 @@ window.NX_CONFIG = {
 </style>
 <dialog class="nx-dlg" id="nx-admin" aria-label="Nexoryn Tech account">
   <form class="nx-form" id="nx-in">
-    <span class="nx-face" role="img" aria-label="Nexoryn Tech"></span>
+    <span class="nx-anon"><svg viewBox="0 0 24 24" width="55%" height="55%" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span>
     <h3>Nexoryn Tech login</h3>
     <label>Nexoryn Tech ID<input name="id" autocomplete="username" required></label>
     <label>Password<input name="pw" type="password" autocomplete="current-password" required></label>
     <p class="note" role="alert"></p>
     <button class="nx-btn main">Log in</button><button type="button" class="nx-btn" data-x>Close</button>
   </form>
+  <div class="nx-form" id="nx-menu" hidden>
+    <span class="nx-face"></span>
+    <h3>Where do you want to go?</h3>
+    <button type="button" class="nx-btn main" data-go="blog">Posts and comments</button>
+    <button type="button" class="nx-btn main" data-go="reviews">Reviews</button>
+    <button type="button" class="nx-btn" data-x>Close</button>
+    <button type="button" class="nx-btn danger" id="nx-out">Log out</button>
+  </div>
   <form class="nx-form" id="nx-new" hidden>
     <h3>New blog post</h3>
     <label>Title<input name="title" maxlength="120" required></label>
     <label>Text<textarea name="body" maxlength="3000"></textarea></label>
     <label>Picture (optional)<input name="pic" type="file" accept="image/*"></label>
-    <p class="note" role="alert">To reply, open the Blog or Reviews and tap Reply.</p>
+    <p class="note" role="alert"></p>
     <button class="nx-btn main">Publish post</button><button type="button" class="nx-btn" data-x>Close</button>
-    <button type="button" class="nx-btn danger" id="nx-out">Log out</button>
   </form>
 </dialog>
 <script>
@@ -2349,11 +2377,22 @@ window.busy = window.busy || function (f, p) {
   btn.id = 'nx-acct'; btn.type = 'button';
   var menu = document.querySelector('.menu-btn'); menu.parentNode.insertBefore(btn, menu);
   var dlg = $('nx-admin'), inF = $('nx-in'), newF = $('nx-new');
+  var make = document.createElement('button');
+  make.type = 'button'; make.className = 'nx-btn main'; make.id = 'nx-make'; make.textContent = 'Create post';
+  $('nx-feed').parentNode.insertBefore(make, $('nx-feed'));
+  make.onclick = function () { paint(); $('nx-menu').hidden = true; newF.hidden = false; dlg.showModal(); };
+  dlg.addEventListener('click', function (e) {
+    var to = e.target.getAttribute('data-go'); if (!to) return;
+    dlg.close(); location.hash = '#' + to;
+    setTimeout(function () { (to === 'blog' ? make : $('reviews')).scrollIntoView({ block: 'start' }); }, 80);
+  });
   function paint() {
     var on = !!session();
-    btn.className = on ? 'nx-face on' : 'nx-face';
+    btn.className = on ? 'nx-face on' : '';
+    btn.innerHTML = on ? '' : '<svg viewBox="0 0 24 24" width="55%" height="55%" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';
     btn.setAttribute('aria-label', on ? 'Nexoryn Tech account' : 'Log in');
-    inF.hidden = on; newF.hidden = !on;
+    inF.hidden = on; $('nx-menu').hidden = !on; newF.hidden = true;
+    make.hidden = !on;
   }
   btn.onclick = function () { paint(); dlg.showModal(); };
   dlg.addEventListener('click', function (e) { if (e.target.hasAttribute('data-x')) dlg.close(); });
@@ -2405,24 +2444,37 @@ window.busy = window.busy || function (f, p) {
     if (!session()) return;
     var b = document.createElement('button'); b.type = 'button'; b.className = 'nx-btn'; b.textContent = 'Reply';
     b.onclick = function () {
-      var text = prompt('Your reply as Nexoryn Tech', item.reply || '');
-      if (text === null) return;
-      call('/rest/v1/' + table + '?id=eq.' + item.id, { method: 'PATCH', json: { reply: text.trim() || null }, headers: { Prefer: 'return=representation' } })
-        .then(function (rows) {
-          if (!rows || !rows.length) throw new Error('Not saved. Log in again.');
-          item.reply = text.trim(); show();
-        }).catch(function (err) { alert(err.message); });
+      var f = document.createElement('form'); f.className = 'nx-form nx-replyform';
+      f.innerHTML = '<label>Your reply<textarea name="reply" maxlength="500"></textarea></label><button type="submit" class="nx-btn main">Post reply</button><button type="button" class="nx-btn">Cancel</button>';
+      var t = f.elements.reply; t.value = item.reply || '';
+      function done() { f.remove(); b.hidden = false; }
+      f.lastChild.onclick = done;
+      f.onsubmit = function (e) {
+        e.preventDefault(); var text = t.value.trim();
+        busy(f, call('/rest/v1/' + table + '?id=eq.' + item.id, { method: 'PATCH', json: { reply: text || null }, headers: { Prefer: 'return=representation' } })
+          .then(function (rows) {
+            if (!rows || !rows.length) throw new Error('Reply not saved. Log in again, and check the database setup.');
+            item.reply = text; show(); done();
+          }));
+      };
+      b.hidden = true; host.appendChild(f); t.focus();
     };
     host.appendChild(b);
   }
   function apply() {
     data.comments.forEach(function (c) {
       var post = $('post-' + c.post_id); if (!post) return;
-      var li = [].find.call(post.querySelectorAll('.nx-comments li:not([data-nx])'), function (x) { return x.firstChild.textContent === c.name + ' ' + c.body; });
+      var li = post.querySelector('.nx-comments li[data-id="' + c.id + '"]');
+      if (li && session()) {
+        var panel = $('c-' + c.post_id);
+        if (!li.dataset.nx) { panel.hidden = false; post.querySelector('[aria-controls]').setAttribute('aria-expanded', 'true'); }
+      }
       if (li) decorate(li, 'comments', c);
     });
-    var cards = document.querySelectorAll('#nx-reviews article');
-    data.reviews.forEach(function (r, i) { if (cards[i]) decorate(cards[i].querySelector('.nx-body'), 'reviews', r); });
+    data.reviews.forEach(function (r) {
+      var card = document.querySelector('#nx-reviews article[data-id="' + r.id + '"]');
+      if (card) decorate(card.querySelector('.nx-body'), 'reviews', r);
+    });
   }
   var watch = new MutationObserver(function () {
     watch.disconnect();
@@ -2438,7 +2490,7 @@ window.busy = window.busy || function (f, p) {
   }
   function redraw() {
     document.querySelectorAll('#nx-feed [data-nx], #nx-reviews [data-nx]').forEach(function (h) {
-      h.querySelectorAll(':scope > .nx-reply, :scope > button.nx-btn').forEach(function (x) { x.remove(); });
+      h.querySelectorAll(':scope > .nx-reply, :scope > .nx-replyform, :scope > button.nx-btn').forEach(function (x) { x.remove(); });
       delete h.dataset.nx;
     });
     apply();
@@ -2447,5 +2499,110 @@ window.busy = window.busy || function (f, p) {
 })();
 </script>
 <script data-goatcounter="https://nexoryntech.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<!-- NEXORYN CHAT ASSISTANT: automated answers, edit the list in FAQ -->
+<style>
+#nxb-open{position:fixed;right:20px;bottom:90px;z-index:25;width:58px;height:58px;border:0;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#nxb{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;width:min(380px,calc(100% - 24px));height:min(560px,75vh);display:flex;flex-direction:column;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 50px rgba(0,0,0,.3)}
+#nxb[hidden],#nxb-open[hidden]{display:none}
+#nxb header{position:static;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:none}
+#nxb-log{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+#nxb-log p{margin:0;padding:9px 13px;border-radius:14px;max-width:88%;white-space:pre-line;background:var(--tint);align-self:flex-start}
+#nxb-log p.me{align-self:flex-end;background:var(--brand);color:#fff}
+#nxb-log p a{display:block;margin-top:6px;font-weight:700;color:inherit;text-decoration:underline}
+#nxb-chips{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;flex:none}
+#nxb-chips button{flex:none;border:1px solid var(--line);border-radius:999px;background:none;color:inherit;padding:7px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+#nxb form{display:flex;gap:8px;padding:0 12px 12px}
+#nxb input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px;background:none;color:inherit;font:inherit;font-size:16px}
+#nxb form button,#nxb-x{border:0;border-radius:10px;background:var(--brand);color:#fff;padding:8px 14px;font:inherit;cursor:pointer}
+</style>
+<button type="button" id="nxb-open" aria-label="Ask the assistant"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H10l-6 5z"/><path d="M8 10h8"/></svg></button>
+<div id="nxb" role="dialog" aria-label="Nexoryn Tech assistant" hidden>
+  <header><b>Nexoryn assistant (automated)</b><button type="button" id="nxb-x">Close</button></header>
+  <div id="nxb-log" aria-live="polite"></div>
+  <div id="nxb-chips"></div>
+  <form><input aria-label="Your question" placeholder="Type your question" maxlength="200"><button>Send</button></form>
+</div>
+<script>
+(function () {
+  var WA = ['Chat on WhatsApp', 'https://wa.me/2347083113927'], CALC = ['Open the price calculator', '#calculator'];
+  // each entry: keywords, answer, link
+  var FAQ = [
+    ['hello hi hey morning afternoon evening', 'Hello! Ask me about our services, prices or how to start a project.'],
+    ['thank thanks', 'You are welcome!'],
+    ['service services offer', 'We offer graphic design and branding, websites, UI/UX design and campus designs (Confirmation re-designs and FYB Face of the Week).', ['See services', '#services']],
+    ['website websites web app ecommerce booking', 'We build landing pages, portfolios, blogs, business, school, church and NGO websites, booking sites, e-commerce and web apps.', CALC],
+    ['graphic graphics flyer logo brand branding banner invitation menu', 'We design flyers, invitations, banners, social media designs, logos, brand identity, event branding, menus and business profiles under the Renzy Design name.', CALC],
+    ['ui ux interface wireframe screen mobile', 'We do screen design, research, wireframes, and mobile and web app interfaces.', CALC],
+    ['start order hire begin project work', '1. Pick a service in the calculator.\n2. Add extras and choose your revisions.\n3. Send the quote on WhatsApp or save it as a PDF.', WA],
+    ['contact reach whatsapp phone number call email mail', 'WhatsApp: +234 708 311 3927\nEmail: macyetp@gmail.com', WA],
+    ['where location located address based visit', 'Federal University Oye-Ekiti, Oye-Are Road, Oye, Nigeria.'],
+    ['hour hours open opening close time', 'Monday to Saturday: 9:00 am to 10:00 pm.\nSunday: 9:00 am to 7:00 pm.', WA],
+    ['revision revisions change changes correction', '1–2 minor revisions are included. 3–4 revisions cost ₦2,000 extra and unlimited revisions ₦4,000.', CALC],
+    ['extra extras addon urgent source copywriting manipulation', 'Extras: photo manipulation ₦3,000, copywriting ₦1,500, editable source file ₦3,000, urgent delivery ₦3,000.', CALC],
+    ['about who nexoryn company', 'Nexoryn Tech is a creative and digital technology brand. We started in 2020 as Spark Tech.', ['About us', '#about']],
+    ['founder owner founded ceo adetayo', 'Nexoryn Tech was founded by Adetayo Olamide, who also founded Tech Spire Academy (TSA).', ['About us', '#about']],
+    ['spark', 'Yes, Spark Tech was our original name. We renamed to Nexoryn Tech as the brand grew.'],
+    ['renzy', 'Renzy Design is the design arm of Nexoryn Tech, behind our branding, logos, flyers and graphics.'],
+    ['emdav studio', 'EMDAV Studio is a partnership owned by Nexoryn Tech and Pi Tech.'],
+    ['academy tsa spire learn training class', 'Tech Spire Academy (TSA) was founded by our founder to empower people ready to dive into tech. Message us to ask about classes.', WA],
+    ['portfolio gallery sample samples previous pinterest', 'You can browse our designs in the gallery and on our blog.', ['See the gallery', '#gallery']],
+    ['review reviews rate rating feedback comment', 'You can leave a star rating and review, or comment on any blog post.', ['Go to reviews', '#reviews']],
+    ['toolkit designscape size convert bleed resolution', 'The DesignScape Toolkit converts units, checks aspect ratio, adds bleed, tests resolution and loads common sizes.', ['See the toolkit', '#toolkit']]
+  ];
+  function naira(n) { return '₦' + n.toLocaleString('en-NG'); }
+  function answer(q) {
+    var words = q.toLowerCase().replace(/e-commerce/g, 'ecommerce').split(/[^a-z0-9]+/).filter(Boolean);
+    var has = function (list) { return list.split(' ').filter(function (k) { return words.indexOf(k) > -1; }).length; };
+    var P = window.NX_PRICING;
+    if (P && has('price prices cost costs much fee charge charges amount pay')) {
+      var found = P.designs.filter(function (d) {
+        return d.name.toLowerCase().split(/[^a-z]+/).some(function (w) {
+          return w.length > 1 && ' design website page per screen and or up to the of app screens '.indexOf(' ' + w + ' ') < 0 && words.indexOf(w) > -1;
+        }) || (d.id === 'shop' && has('ecommerce shop store')) || (d.id === 'webapp' && has('dashboard'));
+      });
+      if (!found.length && has('website websites')) found = P.designs.filter(function (d) { return d.group === 'Websites'; });
+      if (found.length) return ['Starting estimates:\n' + found.map(function (d) { return d.name + ': ' + naira(d.price); }).join('\n') + '\n\nQuality level and extras can change the total.', CALC];
+      if (!has('revision revisions extra extras urgent source copywriting manipulation')) return ['Prices depend on the service. Flyers start at ₦7,000, logos at ₦12,000 and landing pages at ₦80,000. Ask "How much is a logo?" or use the calculator.', CALC];
+    }
+    var best = null, score = 0;
+    FAQ.forEach(function (f) { var n = has(f[0]); if (n > score) { best = f; score = n; } });
+    return best ? [best[1], best[2]] : ['I don’t have an answer for that yet. Please ask us directly on WhatsApp.', WA];
+  }
+  var box = document.getElementById('nxb'), open = document.getElementById('nxb-open'), log = document.getElementById('nxb-log'), form = box.querySelector('form'), input = form.querySelector('input');
+  function say(text, me, link) {
+    var p = document.createElement('p'); p.textContent = text; if (me) p.className = 'me';
+    if (link) {
+      var a = document.createElement('a'); a.textContent = link[0]; a.href = link[1];
+      if (link[1].charAt(0) === '#') a.onclick = function () { show(false); }; else { a.target = '_blank'; a.rel = 'noopener'; }
+      p.appendChild(a);
+    }
+    log.appendChild(p); log.scrollTop = log.scrollHeight;
+  }
+  function ask(q) { say(q, true); var r = answer(q); say(r[0], false, r[1]); }
+  function show(on) { box.hidden = !on; open.hidden = on; if (on && !log.firstChild) say('Hi! I give automated answers about Nexoryn Tech. Tap a question or type your own.'); }
+  ['What services do you offer?', 'How much is a logo?', 'How much is a website?', 'How do I start a project?', 'What are your opening hours?', 'How many revisions do I get?', 'Where are you located?', 'How can I contact you?'].forEach(function (q) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = function () { ask(q); };
+    document.getElementById('nxb-chips').appendChild(b);
+  });
+  open.onclick = function () { show(true); };
+  document.getElementById('nxb-x').onclick = function () { show(false); };
+  form.onsubmit = function (e) { e.preventDefault(); var q = input.value.trim(); if (q) { ask(q); input.value = ''; } };
+})();
+</script>
+<script>
+// open or closed right now, by Nigerian time (UTC+1)
+(function () {
+  function paint() {
+    var t = new Date(Date.now() + 3600000), h = t.getUTCHours();
+    var open = h >= 9 && h < (t.getUTCDay() === 0 ? 19 : 22);
+    document.querySelectorAll('[data-hours]').forEach(function (e) {
+      e.textContent = open ? 'Open' : 'Closed';
+      var dot = e.parentNode.querySelector('i');
+      if (dot) { dot.style.background = open ? '#2fa35b' : '#c0392b'; dot.style.boxShadow = 'none'; }
+    });
+  }
+  paint(); setInterval(paint, 30000);
+})();
+</script>
 </body>
 </html>
