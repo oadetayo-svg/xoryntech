@@ -2389,21 +2389,7 @@ window.NX_CONFIG = {
   });
 })();
 </script>
-<!-- NEXORYN OWNER LOGIN: paste this whole block just above <style>#nx-admin #nx-menu{max-width:none}#nx-admin #nx-grid{display:block;text-align:left}#nx-grid .nxu{max-width:none;width:100%;grid-template-columns:minmax(0,1fr)}#nx-grid .card{width:100%;max-width:none;box-sizing:border-box}</style>
-<style>
-.nxu.tg{display:flex;flex-direction:column;height:100%;max-width:640px;gap:8px}
-.tg .tgh,.tg .bar2{display:flex;align-items:center;gap:8px}
-.tg .bar2 input{flex:1;min-width:0;border-radius:999px;padding:12px 16px}
-.tg .tgb{flex:none;width:46px;height:46px;border:0;border-radius:50%;background:var(--tint);color:var(--ink);font-size:1.2rem;cursor:pointer}
-.tg .tgb[hidden]{display:none}
-.tg .bar2 .tgb:last-child{background:var(--brand);color:#fff}
-.nxu.tg .msgs{flex:1;height:auto;min-height:0}
-.tg .msg img{display:block;max-width:100%;max-height:260px;border-radius:10px}
-.tg .msg audio{display:block;width:230px;max-width:100%}
-.tg .msg a{color:inherit}
-.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-</style>
-</body> -->
+<!-- NEXORYN OWNER LOGIN: paste this whole block just above </body> -->
 <style>
 #nx-acct{width:46px;height:46px;flex:none;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;font:800 1rem var(--head)}
 .nx-av{overflow:hidden}
@@ -3308,13 +3294,14 @@ body.view-calc .wa,body.view-calc #nxb-open{display:none}
     var head = el('div', {}), box = el('div', { 'class': 'msgs', 'aria-live': 'polite' }), note = el('p', { 'class': 'note', role: 'alert' });
     var input = el('input', { 'aria-label': 'Message', placeholder: 'Message', maxlength: 800, autocomplete: 'off' });
     var pick = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/gif,image/webp,audio/*,video/mp4,.pdf,.txt,.zip,.doc,.docx,.xls,.xlsx,.ppt,.pptx', hidden: '' });
-    function round(text, name, run) { return el('button', { type: 'button', 'class': 'tgb', text: text, 'aria-label': name, onclick: run }); }
-    var clip = round('📎', 'Attach a file', function () { pick.click(); });
-    var cancel = round('✕', 'Cancel voice note', function () { stop(false); }); cancel.hidden = true;
-    var act = round('🎤', 'Record a voice note', function () { if (rec) stop(true); else if (input.value.trim()) f.requestSubmit(); else record(); });
-    function icon() { act.textContent = rec || input.value.trim() ? '➤' : '🎤'; act.setAttribute('aria-label', rec ? 'Send voice note' : input.value.trim() ? 'Send' : 'Record a voice note'); }
+    var ICO = {'mic': '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>', 'send': '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg>', 'clip': '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5 12 19.500a5 5 0 0 1-7-7l8.500-8.500a3.300 3.300 0 0 1 4.700 4.700L9.700 17.200a1.700 1.700 0 0 1-2.400-2.400L15 7"/></svg>', 'x': '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>', 'back': '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'};
+    function round(icon, name, run) { var b = el('button', { type: 'button', 'class': 'tgb', 'aria-label': name, onclick: run }); b.innerHTML = ICO[icon]; return b; }
+    var clip = round('clip', 'Attach a file', function () { pick.click(); });
+    var cancel = round('x', 'Cancel voice note', function () { stop(false); }); cancel.hidden = true;
+    var act = round('mic', 'Record a voice note', function () { if (rec) stop(true); else if (input.value.trim()) f.requestSubmit(); else record(); });
+    function icon() { act.innerHTML = ICO[rec || input.value.trim() ? 'send' : 'mic']; act.setAttribute('aria-label', rec ? 'Send voice note' : input.value.trim() ? 'Send' : 'Record a voice note'); }
     input.oninput = icon;
-    var f = el('form', { 'class': 'nxu tg' }, [el('div', { 'class': 'tgh' }, [round('‹', 'Back', function () { stop(false); clearInterval(timer); back(); }), el('b', { text: title })]), head, box, note, el('div', { 'class': 'bar2' }, [clip, cancel, input, act]), pick]);
+    var f = el('form', { 'class': 'nxu tg' }, [el('div', { 'class': 'tgh' }, [round('back', 'Back', function () { stop(false); clearInterval(timer); back(); }), el('b', { text: title })]), head, box, note, el('div', { 'class': 'bar2' }, [clip, cancel, input, act]), pick]);
     dlg.textContent = ''; dlg.appendChild(f); open(dlg);
     var path = '/rest/v1/booking_messages?booking_id=eq.' + id;
     function post(text) {
@@ -3328,7 +3315,10 @@ body.view-calc .wa,body.view-calc #nxb-open{display:none}
       if (asAdmin && s) h.Authorization = 'Bearer ' + s.token; else if (C.key.indexOf('eyJ') === 0) h.Authorization = 'Bearer ' + C.key;
       note.textContent = 'Sending…'; clip.disabled = act.disabled = true;
       fetch(base + '/storage/v1/object/chat/' + key, { method: 'POST', headers: h, body: blob }).then(function (r) {
-        if (!r.ok) throw new Error('Could not send the file. Check your internet and try again.');
+        if (!r.ok) return r.text().then(function (t) {
+          var why = t; try { why = JSON.parse(t).message || t; } catch (e) {}
+          throw new Error(/bucket not found/i.test(why) ? 'File sharing is not set up yet. Run chat-files-setup.sql in Supabase.' : 'File not sent: ' + String(why).slice(0, 120));
+        });
         return post('[file]' + PRE + key + '|' + name.replace(/[|\n]/g, ' ').slice(-60));
       }).then(function () { note.textContent = ''; load(); }).catch(function (e) { note.textContent = e.message; }).then(function () { clip.disabled = act.disabled = false; });
     }
@@ -3540,8 +3530,8 @@ body.view-calc .wa,body.view-calc #nxb-open{display:none}
           el('span', { text: 'Booked ' + new Date(b.created_at).toLocaleString('en-GB') + (b.wanted_date ? '\nNeeded by ' + b.wanted_date : '') + (b.email ? '\n' + b.email : '') }),
           lines(b), b.rating ? el('b', { text: 'Rated ' + '★★★★★'.slice(0, b.rating) + (b.rating_note ? '\n' + b.rating_note : '') }) : null, el('span', { text: 'In naira: ₦' + Number(b.total).toLocaleString('en-NG') + (b.notes ? '\n' + b.notes : '') }),
           btn('Chat with customer' + (unread[b.id] ? ' (' + unread[b.id] + ' new)' : ''), function () { talk(b); }, ' main'),
-          el('a', { 'class': 'nx-btn', href: 'https://wa.me/' + wa, target: '_blank', rel: 'noopener', text: 'WhatsApp customer' }),
-          el('a', { 'class': 'nx-btn', href: 'tel:' + b.phone.replace(/[^\d+]/g, ''), text: 'Call customer' }),
+          el('div', { 'class': 'quick' }, [el('a', { 'class': 'nx-btn', href: 'https://wa.me/' + wa, target: '_blank', rel: 'noopener', text: 'WhatsApp' }),
+          el('a', { 'class': 'nx-btn', href: 'tel:' + b.phone.replace(/[^\d+]/g, ''), text: 'Call' })]),
           el('b', { text: 'Status' }), state, el('div', { 'class': 'quick' }, [['Accepted', 'Accept'], ['In progress', 'In progress'], ['Done', 'Delivered'], ['Declined', 'Decline']].map(function (x) { return btn(x[1], function () { save(x[0]); }); })), reply,
           btn('Send message to customer', function () { save(current); }, ' main'),
           btn('Delete', function () {
@@ -3563,21 +3553,27 @@ body.view-calc .wa,body.view-calc #nxb-open{display:none}
     var owner = !!admin(), dlg = owner ? adm : me;
     var list = el('div', { 'class': 'nxu' }, [el('p', { 'class': 'note', text: 'Loading…' })]);
     dlg.textContent = '';
-    dlg.appendChild(el('div', { 'class': 'nxu' }, [el('div', { 'class': 'top' }, [btn('‹ Back', function () { dlg.close(); })]), el('h3', { text: 'Chats' }), list]));
+    dlg.appendChild(el('div', { 'class': 'nxu chats' }, [el('div', { 'class': 'top' }, [btn('‹ Back', function () { dlg.close(); })]), el('h3', { text: 'Chats' }), list]));
     open(dlg);
-    function row(b, text) { return btn(text, function () { chat(dlg, b.id, owner ? b.name : 'Booking chat', owner, window.nxChat); }); }
+    function row(b, name, sub, count) {
+      return el('button', { type: 'button', 'class': 'chatrow', onclick: function () { chat(dlg, b.id, owner ? b.name : 'Booking chat', owner, window.nxChat); } }, [
+        el('span', { 'class': 'av', 'aria-hidden': 'true', text: name.charAt(0).toUpperCase() }),
+        el('span', { 'class': 'who' }, [el('b', { text: name }), el('small', { text: sub })]),
+        count ? el('span', { 'class': 'badge', 'aria-label': count + ' new', text: String(count) }) : null
+      ]);
+    }
     function fill(rows) {
       list.textContent = '';
       if (!rows.length) list.appendChild(el('p', { 'class': 'note', text: owner ? 'No bookings to chat about yet.' : 'No chats yet. Book a service to start one.' }));
       rows.forEach(function (x) { list.appendChild(x); });
     }
-    if (!owner) return fill((read(B) || []).map(function (b, i) { return el('div', { 'class': 'card' }, [lines(b), row(b, 'Open chat')]); }));
+    if (!owner) return fill((read(B) || []).map(function (b, i) { return row(b, 'Nexoryn Tech', ((b.lines || [])[0] ? String(b.lines[0].label) : 'Booking ' + (i + 1)) + ' · ' + String(b.shown_total || ''), 0); }));
     Promise.all([
       call('/rest/v1/bookings?select=id,name&order=created_at.desc&limit=200', { admin: true }),
       call('/rest/v1/booking_messages?select=booking_id&from_admin=is.false&read_at=is.null', { admin: true })
     ]).then(function (got) {
       var n = {}; got[1].forEach(function (x) { n[x.booking_id] = (n[x.booking_id] || 0) + 1; });
-      fill(got[0].map(function (b) { return row(b, b.name + (n[b.id] ? ' (' + n[b.id] + ' new)' : '')); }));
+      fill(got[0].map(function (b) { return row(b, b.name, n[b.id] ? 'New message' : 'Tap to open chat', n[b.id] || 0); }));
     }).catch(function (e) { list.textContent = 'Could not load chats. (' + e.message + ')'; });
   };
 })();
@@ -3626,6 +3622,26 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--brand)!important
 .tg .msg audio{display:block;width:230px;max-width:100%}
 .tg .msg a{color:inherit}
 .quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+#nx-grid a.nx-btn{aspect-ratio:auto;overflow:visible;background:var(--card);font-size:inherit;text-align:center;display:block}
+.quick .nx-btn{margin:0;border-radius:14px;font-size:.85rem!important}
+.chatrow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.chatrow .av{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--brand);color:#fff;font-weight:700}
+.chatrow .who{flex:1;min-width:0;display:grid;text-align:left}
+.chatrow small{color:var(--mute)}
+.chatrow .badge{min-width:22px;border-radius:99px;background:var(--brand);color:#fff;font-size:.75rem;text-align:center;padding:2px 6px}
+.nxu.chats,.nxu.chats .nxu{width:100%;grid-template-columns:minmax(0,1fr);align-content:start;gap:4px}
+.nxu.chats{margin:0 auto;gap:12px}
+.nxu.tg{--in:#fff;--field:#fff;--out:#c94f12}
+:root[data-theme="dark"] .nxu.tg{--in:#2f2c33;--field:#2f2c33;--out:#b8480f}
+.nxu.tg .tgh{border-bottom:1px solid var(--line);padding-bottom:10px}
+.nxu.tg .msg{background:var(--in);color:var(--ink)}
+.nxu.tg .msg.me{background:var(--out);color:#fff}
+.nxu.tg .bar2 input{background:var(--field)!important;color:var(--ink);border:1px solid var(--line)!important;box-shadow:none!important}
+.nxu.tg .tgb{display:grid;place-items:center;background:var(--field);box-shadow:none}
+.nxu.tg .tgb[hidden]{display:none}
+.nxu.tg .tgh .tgb{background:none}
+.nxu.tg .bar2 .tgb:last-child{background:var(--out);color:#fff}
 </style>
 </body>
 </html>
