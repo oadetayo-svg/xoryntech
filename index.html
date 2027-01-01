@@ -1159,6 +1159,7 @@ dialog.nx-dlg#nx-login.drag{transform:translateX(-105%);box-shadow:24px 0 50px r
         <div class="total gtext" id="total" aria-live="polite">&#8358;0</div>
         <ul class="items" id="items"></ul>
         <div class="acts">
+          <button class="btn btn-primary" type="button" id="book-btn" onclick="nxBook()">Book this service</button>
           <a class="btn btn-primary" id="wa-btn" href="https://wa.me/2347083113927" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-13.3 7.9L3 21l1.2-4.5A9 9 0 1 1 21 12Z"/><path d="M9 9c0 3 3 6 6 6l1-2-2-1-1 .8c-.8-.4-1.4-1-1.8-1.8L12 10l-1-2-2 1Z"/></svg>
             Send this quote on WhatsApp</a>
@@ -1760,6 +1761,16 @@ dialog.nx-dlg#nx-login.drag{transform:translateX(-105%);box-shadow:24px 0 50px r
   new IntersectionObserver(function (es) { sumSeen = es[0].isIntersecting; updateBar(); }).observe($('sum'));
   new IntersectionObserver(function (es) { calcIn = es[0].isIntersecting; updateBar(); }).observe($('calc'));
   addEventListener('scroll', updateBar, { passive: true });
+
+  // what the booking form uses, so its price always matches the calculator
+  window.nxQuote = function () {
+    var q = render();
+    return {
+      lines: q.lines.map(function (l) { return { label: l.label.replace(' x ', ' \u00D7 '), amount: money(l.amount) }; }),
+      total: Math.round(q.total), shown: money(q.total), notes: q.notes,
+      about: [q.client && 'Client: ' + q.client, q.project && 'Project: ' + q.project].filter(Boolean).join('\n')
+    };
+  };
 
   useCurrency(wanted);
   render();
@@ -2409,7 +2420,7 @@ window.NX_CONFIG = {
     <button class="nx-btn main">Log in</button><button type="button" class="nx-btn" data-x>Close</button>
   </form>
   <div class="nx-form" id="nx-menu" hidden>
-    <div class="nx-top"><button type="button" class="nx-btn" id="nx-push" aria-label="Enable notifications"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 22h4"/></svg><span>Off</span></button><button type="button" class="nx-btn" data-x id="nx-exit">✕ Exit</button></div>
+    <div class="nx-top"><button type="button" class="nx-btn" data-x aria-label="Go back">‹ Back</button><button type="button" class="nx-btn" id="nx-push" aria-label="Enable notifications"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 22h4"/></svg><span>Off</span></button><button type="button" class="nx-btn" data-x id="nx-exit">✕ Exit</button></div>
     <span class="nx-face" role="img" aria-label="Nexoryn Tech"></span>
     <h3>Nexoryn Tech</h3>
     <p class="nx-role">Admin</p>
@@ -2506,7 +2517,10 @@ window.busy = window.busy || function (f, p) {
     inF.hidden = on; $('nx-menu').hidden = !on; newF.hidden = true;
     make.hidden = !on;
   }
-  btn.onclick = function () { paint(); dlg.showModal(); };
+  btn.onclick = function () { paint(); dlg.showModal(); history.pushState({ nxacct: 1 }, ''); };
+  // the phone's back swipe or back button closes the account page
+  addEventListener('popstate', function () { if (dlg.open) dlg.close(); });
+  dlg.addEventListener('close', function () { if (history.state && history.state.nxacct) history.back(); });
   dlg.addEventListener('click', function (e) { if (e.target.hasAttribute('data-x')) dlg.close(); });
   $('nx-out').onclick = function () { sessionStorage.removeItem(KEY); location.reload(); };
 
@@ -2653,7 +2667,7 @@ window.busy = window.busy || function (f, p) {
 #nxb-open{position:fixed;right:20px;bottom:90px;z-index:25;width:58px;height:58px;border:0;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 #nxb{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:1000;width:min(340px,calc(100% - 24px));height:min(440px,65vh);box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 50px rgba(0,0,0,.3)}
 #nxb[hidden],#nxb-open[hidden]{display:none}
-#nxb #nxb-x{min-height:44px;padding:10px 18px;font-weight:700}
+#nxb #nxb-x{flex:none;width:32px;height:32px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:.85rem;line-height:1}
 #nxb header{position:static;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:none}
 #nxb-log{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
 #nxb-log p{margin:0;padding:9px 13px;border-radius:14px;max-width:88%;white-space:pre-line;background:var(--tint);align-self:flex-start}
@@ -2667,7 +2681,7 @@ window.busy = window.busy || function (f, p) {
 </style>
 <button type="button" id="nxb-open" aria-label="Ask the chat bot"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="4"/><path d="M12 8V4.5M2 13v3M22 13v3M9.5 17h5"/><circle cx="12" cy="3.5" r="1.2"/><circle cx="9" cy="13" r="1.3" fill="currentColor"/><circle cx="15" cy="13" r="1.3" fill="currentColor"/></svg></button>
 <div id="nxb" role="dialog" aria-label="Nexoryn Tech assistant" hidden>
-  <header><b>Nexoryn assistant (automated)</b><button type="button" id="nxb-x" aria-label="Exit chat">✕ Exit</button></header>
+  <header><b>Nexoryn assistant (automated)</b><button type="button" id="nxb-x" aria-label="Exit chat">✕</button></header>
   <div id="nxb-log" aria-live="polite"></div>
   <div id="nxb-chips"></div>
   <form><input aria-label="Your question" placeholder="Type your question" maxlength="200"><button>Send</button></form>
@@ -2843,17 +2857,20 @@ body{padding-bottom:90px}
 (function () {
   var dock = document.getElementById('nx-dock'), all = dock.querySelectorAll('button'), pill = dock.firstChild;
   function pick(i) { pill.style.setProperty('--i', i); all.forEach(function (b, n) { b.classList.toggle('on', n === i); }); }
-  function fromPage() { var h = location.hash; pick(h === '#services' ? 1 : h === '#blog' || h.indexOf('#post-') === 0 ? 2 : h === '#calculator' || h === '#sum' ? 3 : !h || h === '#top' ? 0 : 4); }
+  function fromPage() { var h = location.hash, cur = '';
+    document.querySelectorAll('#nx-sheet a[href^="#"]').forEach(function (a) { if (a.getAttribute('href') === h) { a.setAttribute('aria-current', 'page'); cur = a.textContent; } else a.removeAttribute('aria-current'); });
+    all[4].querySelector('em').textContent = cur || ({ '#privacy': 'Privacy', '#terms': 'Terms', '#cookies': 'Cookies' })[h] || 'More';
+    pick(h === '#services' ? 1 : h === '#blog' || h.indexOf('#post-') === 0 ? 2 : h === '#calculator' || h === '#sum' ? 3 : !h || h === '#top' ? 0 : 4); }
   all.forEach(function (b, i) {
     b.onclick = function (e) {
       e.stopPropagation(); pick(i);
       if (i === 4) { var sh = document.getElementById('nx-sheet'); sh.hidden = !sh.hidden; return; }
-      if (i === 5) { var acct = document.getElementById('nx-acct'); if (acct) acct.click(); return; }
+      if (i === 5) { window.nxAccount(); return; }
       location.hash = ['#top', '#services', '#blog', '#calculator'][i];
       if (i === 0) scrollTo({ top: 0, behavior: 'smooth' });
     };
   });
-  addEventListener('hashchange', fromPage);
+  addEventListener('hashchange', fromPage); window.nxDock = fromPage;
   var d = document.getElementById('nx-admin'); if (d) d.addEventListener('close', fromPage);
   fromPage();
 })();
@@ -2863,6 +2880,8 @@ header nav{display:none!important}
 .pg-off{display:none!important}
 #nx-sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));width:min(420px,calc(100% - 24px));box-sizing:border-box;z-index:950;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border-radius:22px;background:#17161a;box-shadow:0 14px 30px -10px rgba(0,0,0,.5);animation:rise .3s}
 #nx-sheet[hidden]{display:none}
+#nx-sheet a:last-child{grid-column:1/-1}
+#nx-sheet a[aria-current]{background:var(--brand)!important;color:#fff!important}
 #nx-sheet a{color:#fff;text-decoration:none;text-align:center;padding:13px;border-radius:14px;background:rgba(255,255,255,.08);font:700 .9rem var(--head)}
 @keyframes rise{from{opacity:0;translate:0 20px}}
 #nx-login .lg{padding-bottom:120px}
@@ -2984,6 +3003,497 @@ body.view-calc .wa,body.view-calc #nxb-open{display:none}
 :root:not([data-theme="dark"]) #story .scene{border-top-color:rgba(0,0,0,.08)}
 :root:not([data-theme="dark"]) #story .scene span{color:#b8400f}
 :root:not([data-theme="dark"]) #story small{-webkit-text-stroke-color:rgba(184,64,15,.55)}
+</style>
+<!-- NEXORYN CUSTOMER ACCOUNTS AND BOOKINGS -->
+<style>
+#nx-user,#nx-book{position:fixed;inset:0;margin:0;width:100%;max-width:100%;height:100dvh;max-height:100%;border:0;border-radius:0;padding:20px;overflow:auto;background:var(--card);color:var(--ink)}
+.nxu{max-width:440px;margin:0 auto;display:grid;gap:12px}
+.nxu[hidden],.nxu [hidden]{display:none!important}
+.nxu h3{margin:0;text-align:center}
+.nxu label{display:grid;gap:5px;font-weight:700;font-size:.9rem}
+.nxu input,.nxu textarea,.nxu select{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:11px;background:none;color:inherit;font:inherit;font-size:16px}
+.nxu .pic{width:110px;height:110px;border-radius:50%;justify-self:center;border:3px solid var(--brand);object-fit:cover;background:var(--tint)}
+.nxu .card{border:1.5px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:6px;white-space:pre-line;overflow-wrap:anywhere}
+.nxu .row{display:flex;justify-content:space-between;gap:12px}
+.nxu .top{display:flex;justify-content:space-between}
+.nxu a.nx-btn{text-align:center;text-decoration:none}
+.nxu .track{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:.68rem;text-align:center;white-space:normal}
+.nxu .track span{border-top:5px solid var(--line);padding-top:4px;opacity:.6}
+.nxu .track span.on{border-color:var(--brand);opacity:1;font-weight:700}
+.nxu .msgs{display:flex;flex-direction:column;gap:8px;height:52dvh;overflow:auto;padding:4px}
+.nxu .msg{max-width:85%;align-self:flex-start;background:var(--tint);border-radius:14px;padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.nxu .msg.me{align-self:flex-end;background:var(--brand);color:#fff}
+.nxu .msg small{display:block;font-size:.68rem;opacity:.8;text-align:right}
+.nxa{--bg:#e8e6e3;--ink2:#222225;--lo:rgba(140,132,122,.38);--hi:rgba(255,255,255,.9);min-height:100%;display:flex;flex-direction:column;align-items:center;color:var(--ink2);box-sizing:border-box;padding:20px}
+:root[data-theme="dark"] .nxa{--bg:#1d1b1e;--ink2:#f4efec;--lo:rgba(0,0,0,.55);--hi:rgba(255,255,255,.07)}
+#nx-user:has(.nxa){padding:0;background:#e8e6e3}
+:root[data-theme="dark"] #nx-user:has(.nxa){background:#1d1b1e}
+.nxa button{font:inherit;color:inherit;cursor:pointer;border:0;background:var(--bg)}
+.nxa .bar{display:flex;justify-content:space-between;width:100%}
+.nxa .round{width:46px;height:46px;border-radius:50%;box-shadow:5px 5px 12px var(--lo),-5px -5px 12px var(--hi);font-size:1.4rem}
+.nxa .mid{margin:auto 0;width:100%;max-width:360px;display:grid;justify-items:center;gap:18px;padding:20px 0}
+.nxa .seg{display:grid;grid-template-columns:1fr 1fr;padding:6px;width:74%;border-radius:999px;box-shadow:inset 5px 5px 10px var(--lo),inset -5px -5px 10px var(--hi)}
+.nxa .seg button{padding:12px;border-radius:999px;background:none;font-weight:700;opacity:.6}
+.nxa .seg button.on{background:var(--bg);opacity:1;box-shadow:4px 4px 10px var(--lo),-4px -4px 10px var(--hi)}
+.nxa .sub{margin:0;opacity:.65;font-size:1.05rem}
+.nxa .pill{display:flex;align-items:center;gap:16px;width:100%;box-sizing:border-box;padding:14px 24px;border-radius:999px;box-shadow:inset 6px 6px 12px var(--lo),inset -6px -6px 12px var(--hi)}
+.nxa .pill:focus-within{outline:2px solid var(--brand)}
+.nxa label.pill{background:var(--bg)!important;border:0;color:var(--ink2)}
+.nxa .pill input{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--ink2)!important}
+.nxa .ic{color:var(--brand);display:grid}
+.nxa .tx{flex:1;min-width:0;display:grid;font-size:.85rem}
+.nxa .tx>span{opacity:.65}
+.nxa input{border:0;outline:0;background:none;color:inherit;font:inherit;font-size:16px;padding:4px 0;width:100%}
+.nxa .dots{display:flex;gap:10px}
+.nxa .dots i{width:10px;height:10px;border-radius:99px;background:var(--lo);transition:width .3s}
+.nxa .dots i.on{width:34px;background:var(--brand)}
+.nxa .go{width:84px;height:84px;border-radius:50%;font-size:2rem;box-shadow:8px 8px 18px var(--lo),-8px -8px 18px var(--hi)}
+.nxa .note{margin:0;text-align:center;min-height:1.2em}
+.nxa .link{background:none;text-decoration:underline;opacity:.65;font-size:.85rem;padding:10px}
+.nxa [hidden]{display:none}
+.ig{gap:14px;animation:igin .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes igin{from{opacity:0;transform:translateY(14px)}}
+.ig .top{align-items:center;gap:10px}
+.ig .head{display:flex;align-items:center;gap:18px}
+.ig .ring{position:relative;flex:none;width:96px;height:96px;padding:4px;border:0;border-radius:50%;background:conic-gradient(#ffb36b,var(--brand),#8f1d0a,#ffb36b);cursor:pointer}
+.ig .ring>img,.ig .ring>span{width:100%;height:100%;box-sizing:border-box;border-radius:50%;border:3px solid var(--bg);object-fit:cover;background:var(--tint);color:var(--ink);display:grid;place-items:center;font:800 2rem var(--head)}
+.ig .ring i{position:absolute;right:0;bottom:0;width:28px;height:28px;border-radius:50%;border:3px solid var(--bg);background:var(--brand);color:#fff;display:grid;place-items:center;font:700 1.1rem/1 sans-serif}
+.ig ul{flex:1;display:grid;grid-template-columns:repeat(3,1fr);list-style:none;margin:0;padding:0;text-align:center}
+.ig ul b{display:block;font:800 1.35rem var(--head)}
+.ig ul span{font-size:.76rem}
+.ig .bio{display:grid;line-height:1.45}
+.ig .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ig .tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line)}
+.ig .tabs button{border:0;background:none;color:var(--mute);font:700 .9rem var(--head);padding:12px 0;border-bottom:3px solid transparent;cursor:pointer;transition:.25s}
+.ig .tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+.ig .posts{display:grid;gap:18px;padding:4px;animation:igin .3s}
+.ig .rate{display:grid;gap:8px;justify-items:center;text-align:center;white-space:normal}
+.ig .stars button{border:0;background:none;font-size:2.2rem;line-height:1;padding:0 4px;color:var(--mute);opacity:.4;cursor:pointer;transition:transform .2s}
+.ig .stars button.on{color:#f5a524;opacity:1;transform:scale(1.15)}
+.ig .given{color:var(--brand)}
+@media (prefers-reduced-motion:reduce){.ig,.ig .posts{animation:none}}
+</style>
+<dialog id="nx-user" aria-label="Your account"></dialog>
+<dialog id="nx-book" aria-label="Bookings"></dialog>
+<script>
+(function () {
+  var C = window.NX_CONFIG, base = C.url.replace(/\/+$/, ''), U = 'nx-user', IN = 'nx-user-in', B = 'nx-bookings';
+  var STATES = ['New', 'Accepted', 'In progress', 'Done', 'Declined'];
+  var me = document.getElementById('nx-user'), adm = document.getElementById('nx-book'), pending = null;
+
+  function el(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    for (var k in attrs || {}) { if (k === 'text') e.textContent = attrs[k]; else if (k.indexOf('on') === 0) e[k] = attrs[k]; else e.setAttribute(k, attrs[k]); }
+    (kids || []).forEach(function (c) { if (c) e.appendChild(c); });
+    return e;
+  }
+  function btn(text, run, kind) { return el('button', { type: 'button', 'class': 'nx-btn' + (kind || ''), text: text, onclick: run }); }
+  function field(label, name, type, value, extra) {
+    var a = { name: name }, i;
+    if (type === 'textarea') i = el('textarea', a); else { a.type = type; i = el('input', a); }
+    for (var k in extra || {}) i.setAttribute(k, extra[k]);
+    if (value) i.value = value;
+    return el('label', { text: label }, [i]);
+  }
+  function read(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
+  function write(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) { throw new Error('This phone is not letting the site save. Turn off private browsing and try again.'); } }
+  function user() { return read(U); }
+  function signedIn() { return !!(user() && read(IN)); }
+  function admin() { try { var s = JSON.parse(sessionStorage.getItem('nx-owner')); return s && s.exp > Date.now() ? s : null; } catch (e) { return null; } }
+  function uuid() {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    return '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, function (c) { return (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16); });
+  }
+  // the password itself is never stored, only a scrambled copy
+  function scramble(pw, salt) {
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']).then(function (k) {
+      return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode(salt), iterations: 100000, hash: 'SHA-256' }, k, 256);
+    }).then(function (b) { return Array.from(new Uint8Array(b), function (x) { return x.toString(16).padStart(2, '0'); }).join(''); });
+  }
+  function shrink(file) {
+    return new Promise(function (ok, no) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var c = document.createElement('canvas'), s = Math.min(img.width, img.height); c.width = c.height = 300;
+        c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 300, 300);
+        URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.8));
+      };
+      img.onerror = function () { no(new Error('That picture could not be opened.')); };
+      img.src = url;
+    });
+  }
+  function call(path, o) {
+    var s = admin(), h = { apikey: C.key, 'Content-Type': 'application/json' };
+    if (s && o.admin) h.Authorization = 'Bearer ' + s.token;
+    if (o.prefer) h.Prefer = o.prefer;
+    return fetch(base + path, { method: o.method || 'GET', headers: h, body: o.json && JSON.stringify(o.json) }).then(function (r) {
+      return r.text().then(function (t) {
+        var d = null; try { d = JSON.parse(t); } catch (e) {}
+        if (!r.ok) throw new Error((d && d.message) || 'Request failed. Check your internet and try again.');
+        return d;
+      });
+    });
+  }
+  // tidies a number to +234… form; returns null when it cannot be a real one
+  function cleanPhone(v) {
+    var d = String(v || '').replace(/[\s\-().]/g, '');
+    if (/^0\d{10}$/.test(d)) d = '+234' + d.slice(1);
+    else if (/^234\d{10}$/.test(d)) d = '+' + d;
+    var ok = d.indexOf('+234') === 0 ? /^\+234[789][01]\d{8}$/.test(d) : /^\+[1-9]\d{7,14}$/.test(d);
+    return ok && !/(\d)\1{7}$|12345678$|87654321$/.test(d) ? d : null;
+  }
+  var BADPHONE = 'Enter a real phone number, such as 0803 000 0000 in Nigeria, or start with + and your country code.';
+  function claim(phone, old) {
+    var device = read('nx-device');
+    if (!device) { device = uuid(); write('nx-device', device); }
+    return call('/rest/v1/rpc/claim_phone', { method: 'POST', json: { p_phone: phone, p_device: device, p_old: old || null } }).then(function (r) {
+      if (r === 'ok') return;
+      throw new Error(r === 'taken' ? 'This number already has an account. Use Sign in, or contact us on WhatsApp.'
+        : r === 'limit' ? 'Too many accounts have been made on this phone. Contact us on WhatsApp.' : BADPHONE);
+    });
+  }
+
+  function form(dlg, title, fields, action, run, extras) {
+    var note = el('p', { 'class': 'note', role: 'alert' }), go = el('button', { 'class': 'nx-btn main', text: action });
+    var f = el('form', { 'class': 'nxu' }, [el('div', { 'class': 'top' }, [btn('‹ Back', function () { dlg.close(); })]), el('h3', { text: title })].concat(fields, [note, go], extras || []));
+    f.onsubmit = function (e) {
+      e.preventDefault(); go.disabled = true; note.textContent = '';
+      Promise.resolve().then(function () { return run(f.elements, f); }).catch(function (err) { note.textContent = err.message; }).then(function () { go.disabled = false; });
+    };
+    dlg.textContent = ''; dlg.appendChild(f);
+    return f;
+  }
+  function open(dlg) { if (!dlg.open) { dlg.showModal(); history.pushState({ nxu: 1 }, ''); } dlg.scrollTop = 0; }
+  addEventListener('popstate', function () { [me, adm].forEach(function (d) { if (d.open) d.close(); }); });
+  [me, adm].forEach(function (d) {
+    d.addEventListener('close', function () { if (history.state && history.state.nxu) history.back(); if (window.nxDock) window.nxDock(); });
+  });
+  function adminLink() { return btn('Admin login', function () { me.close(); setTimeout(function () { document.getElementById('nx-acct').click(); }, 150); }); }
+  function enter() { write(IN, 1); if (pending) { var q = pending; pending = null; bookForm(q); } else profile(); }
+
+  var ICONS = {
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+    phone: '<path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
+  };
+  // Sign in or Join, all fields on one page
+  function auth(join) {
+    var steps = join ? [
+      { name: 'name', label: 'Full name', hint: 'Enter your name', icon: 'user', type: 'text', auto: 'name', max: 80, min: 1 },
+      { name: 'phone', label: 'Phone number', hint: 'Enter your phone number', icon: 'phone', type: 'tel', auto: 'tel', max: 30, min: 5 },
+      { name: 'pw', label: 'Password', hint: '6 characters or more', icon: 'lock', type: 'password', auto: 'new-password', max: 100, min: 6 }
+    ] : [
+      { name: 'who', label: 'Phone number or email', hint: 'Enter your phone number', icon: 'user', type: 'text', auto: 'username', max: 120, min: 1 },
+      { name: 'pw', label: 'Password', hint: 'Enter your password', icon: 'lock', type: 'password', auto: 'current-password', max: 100, min: 1 }
+    ];
+    var note = el('p', { 'class': 'note', role: 'alert' });
+    var next = el('button', { 'class': 'go', 'aria-label': join ? 'Create account' : 'Sign in', text: '\u2192' });
+    var forgot = btn('Forgot password?', function () {
+      if (confirm('Delete the account saved on this phone, then create a new one?')) { localStorage.removeItem(U); localStorage.removeItem(IN); auth(true); }
+    }); forgot.className = 'link'; forgot.hidden = join;
+    var inputs = {};
+    var fields = steps.map(function (st) {
+      var icon = el('span', { 'class': 'ic', 'aria-hidden': 'true' });
+      icon.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[st.icon] + '</svg>';
+      var input = inputs[st.name] = el('input', { type: st.type, name: st.name, placeholder: st.hint, autocomplete: st.auto, maxlength: st.max });
+      return el('label', { 'class': 'pill' }, [icon, el('span', { 'class': 'tx' }, [el('span', { text: st.label }), input])]);
+    });
+    function tab(text, isJoin) { var t = btn(text, function () { auth(isJoin); }); t.className = isJoin === join ? 'on' : ''; t.setAttribute('aria-pressed', isJoin === join); return t; }
+    var back = btn('\u2039', function () { me.close(); }); back.className = 'round'; back.setAttribute('aria-label', 'Go back');
+    var theme = btn('\u2600', function () { var t = document.querySelector('.theme'); if (t) t.click(); }); theme.className = 'round'; theme.setAttribute('aria-label', 'Switch light or dark');
+    var admin_ = adminLink(); admin_.className = 'link';
+    var f = el('form', { 'class': 'nxa', novalidate: '' }, [
+      el('div', { 'class': 'bar' }, [back, theme]),
+      el('div', { 'class': 'mid' }, [
+        el('div', { 'class': 'seg' }, [tab('Sign in', false), tab('Join', true)]),
+        el('p', { 'class': 'sub', text: join ? 'Create your account' : 'Sign in to your account' }),
+      ].concat(fields, [next, note, forgot])),
+      admin_
+    ]);
+    f.onsubmit = function (e) {
+      e.preventDefault(); note.textContent = '';
+      var values = {};
+      for (var i = 0; i < steps.length; i++) {
+        var st = steps[i], v = st.type === 'password' ? inputs[st.name].value : inputs[st.name].value.trim();
+        if (v.length < st.min) { note.textContent = st.min > 1 ? st.label + ' needs at least ' + st.min + ' characters.' : 'Please fill in ' + st.label.toLowerCase() + '.'; inputs[st.name].focus(); return; }
+        values[st.name] = v;
+      }
+      if (!join && !user()) { note.textContent = 'No account on this phone yet. Tap Join.'; return; }
+      if (join && !cleanPhone(values.phone)) { note.textContent = BADPHONE; inputs.phone.focus(); return; }
+      next.disabled = true;
+      var u = user(), done;
+      if (join) {
+        if (u && !confirm('This phone already has an account. Replace it?')) { next.disabled = false; return; }
+        var salt = uuid(); values.phone = cleanPhone(values.phone);
+        done = claim(values.phone).then(function () { return scramble(values.pw, salt); }).then(function (hash) {
+          write(U, { name: values.name, phone: values.phone, email: '', salt: salt, hash: hash }); localStorage.removeItem(B); enter();
+        });
+      } else {
+        var who = values.who.toLowerCase();
+        done = scramble(values.pw, u.salt).then(function (h) {
+          if (h !== u.hash || (who !== u.phone.toLowerCase() && (!cleanPhone(who) || cleanPhone(who) !== cleanPhone(u.phone)) && who !== (u.email || '').toLowerCase())) throw new Error('Those details do not match the account on this phone.');
+          enter();
+        });
+      }
+      done.catch(function (err) { note.textContent = err.message; }).then(function () { next.disabled = false; });
+    };
+    me.textContent = ''; me.appendChild(f); open(me);
+  }
+  function signup() { auth(true); }
+  function login() { auth(false); }
+  function edit() {
+    var u = user();
+    form(me, 'Edit your details', [
+      field('Profile picture', 'pic', 'file', '', { accept: 'image/*' }),
+      field('Full name', 'name', 'text', u.name, { required: '', maxlength: 80 }),
+      field('Phone number', 'phone', 'tel', u.phone, { required: '', minlength: 5, maxlength: 30 }),
+      field('Email (optional)', 'email', 'email', u.email, { maxlength: 120 }),
+      field('New password (leave empty to keep it)', 'pw', 'password', '', { minlength: 6, autocomplete: 'new-password' })
+    ], 'Save', function (f) {
+      var file = f.pic.files[0], phone = cleanPhone(f.phone.value);
+      if (!phone) throw new Error(BADPHONE);
+      return claim(phone, cleanPhone(u.phone)).then(function () { return Promise.all([file ? shrink(file) : u.pic, f.pw.value ? scramble(f.pw.value, u.salt) : u.hash]); }).then(function (r) {
+        write(U, { name: f.name.value.trim(), phone: phone, email: f.email.value.trim(), salt: u.salt, pic: r[0], hash: r[1] }); profile();
+      });
+    }, [btn('Cancel', profile)]);
+    open(me);
+  }
+  function lines(b) {
+    return el('div', {}, (b.lines || []).map(function (l) { return el('div', { 'class': 'row' }, [el('span', { text: String(l.label) }), el('span', { text: String(l.amount) })]); })
+      .concat([el('div', { 'class': 'row' }, [el('b', { text: 'Total' }), el('b', { text: String(b.shown_total) })])]));
+  }
+  function tracker(status) {
+    if (status === 'Declined') return el('b', { text: 'This booking was declined.' });
+    var at = STATES.indexOf(status);
+    return el('div', { 'class': 'track', 'aria-label': 'Progress: ' + status }, ['Sent', 'Accepted', 'In progress', 'Delivered'].map(function (t, i) { return el('span', { 'class': i <= at ? 'on' : '', text: t }); }));
+  }
+  // one chat per booking; ✓ means sent, ✓✓ means the other side has opened it
+  function chat(dlg, id, title, asAdmin, back) {
+    var head = el('div', {}), box = el('div', { 'class': 'msgs', 'aria-live': 'polite' }), note = el('p', { 'class': 'note', role: 'alert' });
+    var input = el('input', { 'aria-label': 'Message', placeholder: 'Type a message', maxlength: 800, autocomplete: 'off' });
+    var send = el('button', { 'class': 'nx-btn main', text: 'Send' }), last = '';
+    var f = el('form', { 'class': 'nxu' }, [el('div', { 'class': 'top' }, [btn('‹ Back', function () { clearInterval(timer); back(); })]), el('h3', { text: title }), head, box, input, send, note]);
+    dlg.textContent = ''; dlg.appendChild(f); open(dlg);
+    var path = '/rest/v1/booking_messages?booking_id=eq.' + id;
+    function load() {
+      if (!f.isConnected || !dlg.open) return clearInterval(timer);
+      if (document.hidden) return;
+      var get = asAdmin
+        ? call(path + '&from_admin=is.false&read_at=is.null', { method: 'PATCH', admin: true, json: { read_at: new Date().toISOString() } })
+            .then(function () { return call(path + '&select=*&order=id', { admin: true }); }).then(function (m) { return { messages: m }; })
+        : call('/rest/v1/rpc/chat_open', { method: 'POST', json: { p_id: id, p_seen: true } });
+      get.then(function (d) {
+        note.textContent = '';
+        var now = JSON.stringify(d); if (now === last) return; last = now;
+        head.textContent = ''; if (d.status) head.appendChild(tracker(d.status));
+        box.textContent = '';
+        if (!d.messages.length) box.appendChild(el('p', { 'class': 'note', text: 'No messages yet.' }));
+        d.messages.forEach(function (m) {
+          var mine = m.from_admin === asAdmin;
+          var time = new Date(m.created_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+          box.appendChild(el('div', { 'class': 'msg' + (mine ? ' me' : '') }, [el('span', { text: m.body }), el('small', { text: time + (mine ? (m.read_at ? ' ✓✓ Read' : ' ✓ Sent') : '') })]));
+        });
+        box.scrollTop = box.scrollHeight;
+      }).catch(function (e) { note.textContent = e.message; });
+    }
+    f.onsubmit = function (e) {
+      e.preventDefault(); var text = input.value.trim(); if (!text) return;
+      send.disabled = true;
+      (asAdmin ? call('/rest/v1/booking_messages', { method: 'POST', admin: true, prefer: 'return=minimal', json: { booking_id: id, from_admin: true, body: text } })
+        : call('/rest/v1/rpc/chat_send', { method: 'POST', json: { p_id: id, p_body: text } }))
+        .then(function () { input.value = ''; load(); }).catch(function (e) { note.textContent = e.message; }).then(function () { send.disabled = false; });
+    };
+    var timer = setInterval(load, 5000); load();
+  }
+
+  function label(status) { return status === 'Done' ? 'Delivered' : status; }
+  function stars(b, mine, note) {
+    var picked = 0, msg = el('p', { 'class': 'note', role: 'alert' });
+    var text = el('textarea', { 'aria-label': 'Your comment', placeholder: 'Say something about the work (optional)', maxlength: 600 });
+    var row = el('div', { 'class': 'stars', role: 'group', 'aria-label': 'Rate this work' });
+    [1, 2, 3, 4, 5].forEach(function (n) {
+      row.appendChild(el('button', { type: 'button', 'aria-label': n + ' star' + (n > 1 ? 's' : ''), text: '★', onclick: function () {
+        picked = n; [].forEach.call(row.children, function (c, i) { c.className = i < n ? 'on' : ''; c.setAttribute('aria-pressed', i < n); }); msg.textContent = '';
+      } }));
+    });
+    var send = btn('Send rating', function () {
+      if (!picked) { msg.textContent = 'Tap a star first.'; return; }
+      send.disabled = true;
+      call('/rest/v1/rpc/rate_booking', { method: 'POST', json: { p_id: b.id, p_rating: picked, p_note: text.value } })
+        .then(function () { profile(); }).catch(function (e) { msg.textContent = e.message; send.disabled = false; });
+    }, ' main');
+    return el('div', { 'class': 'rate' }, [el('b', { text: 'Rate this work' }), row, text, el('small', { text: 'A comment appears publicly in Reviews with your name.' }), send, msg]);
+  }
+  // Instagram-style profile: picture, numbers, buttons, tabs
+  function profile() {
+    var u = user(), mine = read(B) || [], state = {}, ratings = {}, unread = {}, tab = 'all';
+    function num(labelText) { var n = el('b', { text: '0' }); return { n: n, box: el('li', {}, [n, el('span', { text: labelText })]) }; }
+    var total = num('Bookings'), done = num('Delivered'), rated = num('Rated');
+    var face = u.pic ? el('img', { src: u.pic, alt: 'Your picture' }) : el('span', { 'aria-hidden': 'true', text: u.name.charAt(0).toUpperCase() });
+    var ring = el('button', { type: 'button', 'class': 'ring', 'aria-label': 'Change profile picture', onclick: edit }, [face, el('i', { 'aria-hidden': 'true', text: '+' })]);
+    var list = el('div', { 'class': 'posts' });
+    var tabs = [['all', 'All'], ['active', 'Active'], ['done', 'Delivered']].map(function (t) {
+      var x = el('button', { type: 'button', role: 'tab', text: t[1], onclick: function () { tab = t[0]; draw(); } }); x.dataset.t = t[0]; return x;
+    });
+    var box = el('div', { 'class': 'nxu ig' }, [
+      el('div', { 'class': 'top' }, [btn('‹', function () { me.close(); }), el('b', { text: u.name }), btn('Log out', function () { localStorage.removeItem(IN); login(); }, ' danger')]),
+      el('div', { 'class': 'head' }, [ring, el('ul', {}, [total.box, done.box, rated.box])]),
+      el('div', { 'class': 'bio' }, [el('b', { text: u.name }), el('span', { text: u.phone }), u.email ? el('span', { text: u.email }) : null]),
+      el('div', { 'class': 'pair' }, [btn('Edit profile', edit), btn('Book a service', function () { me.close(); setTimeout(function () { location.hash = '#calculator'; }, 150); }, ' main')]),
+      el('div', { 'class': 'tabs', role: 'tablist' }, tabs), list, adminLink()
+    ]);
+    me.textContent = ''; me.appendChild(box); open(me);
+    function status(b) { return state[b.id] ? state[b.id].status : 'New'; }
+    function draw() {
+      total.n.textContent = mine.length;
+      done.n.textContent = mine.filter(function (b) { return status(b) === 'Done'; }).length;
+      rated.n.textContent = Object.keys(ratings).length;
+      tabs.forEach(function (t) { t.setAttribute('aria-selected', t.dataset.t === tab); });
+      list.textContent = '';
+      var shown = mine.filter(function (b) { var st = status(b); return tab === 'all' || (tab === 'done' ? st === 'Done' : st !== 'Done' && st !== 'Declined'); });
+      if (!shown.length) list.appendChild(el('p', { 'class': 'note', style: 'text-align:center', text: 'No bookings here yet.' }));
+      shown.forEach(function (b) {
+        var s = state[b.id], st = status(b), r = ratings[b.id];
+        list.appendChild(el('article', { 'class': 'card' }, [
+          el('div', { 'class': 'row' }, [el('b', { text: st === 'New' ? 'Sent' : label(st) }), el('small', { text: new Date(b.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) })]),
+          tracker(st), lines(b),
+          s && s.reply ? el('p', { text: 'Nexoryn Tech: ' + s.reply }) : null,
+          r ? el('b', { 'class': 'given', text: 'Your rating: ' + '★★★★★'.slice(0, r) + '☆☆☆☆☆'.slice(r) }) : st === 'Done' ? stars(b) : null,
+          btn('Message' + (unread[b.id] ? ' (' + unread[b.id] + ' new)' : ''), function () { chat(me, b.id, 'Booking chat', false, profile); })
+        ]));
+      });
+    }
+    draw();
+    if (!mine.length) return;
+    var ids = { p_ids: mine.map(function (b) { return b.id; }) };
+    function ask(fn) { return call('/rest/v1/rpc/' + fn, { method: 'POST', json: ids }); }
+    Promise.all([ask('booking_status'), ask('booking_ratings'), ask('chat_unread')]).then(function (got) {
+      got[0].forEach(function (x) { state[x.id] = x; });
+      got[1].forEach(function (x) { ratings[x.id] = x.rating; });
+      got[2].forEach(function (x) { unread[x.booking_id] = x.unread; });
+      // do not wipe a rating that is being typed
+      if (box.isConnected) draw();
+    }).catch(function () {});
+  }
+
+  function bookForm(q) {
+    var u = user(), id = uuid();
+    var sum = el('div', { 'class': 'card' }, [lines({ lines: q.lines, shown_total: q.shown })]);
+    form(me, 'Book this service', [
+      sum,
+      field('Your name', 'name', 'text', u.name, { required: '', maxlength: 80 }),
+      field('Phone number (change it in Edit profile)', 'phone', 'tel', u.phone, { readonly: '' }),
+      field('Date you need it', 'date', 'date', ''),
+      field('Details', 'notes', 'textarea', q.notes, { maxlength: 600 }),
+      el('p', { 'class': 'note', text: 'These booking details are sent to Nexoryn Tech. Your password stays on this phone.' })
+    ], 'Send booking', function (f) {
+      var row = { id: id, name: f.name.value.trim(), phone: f.phone.value.trim(), email: u.email || null, wanted_date: f.date.value || null,
+        notes: [q.about, f.notes.value.trim()].filter(Boolean).join('\n').slice(0, 600), lines: q.lines, total: q.total, shown_total: q.shown };
+      var phone = cleanPhone(u.phone);
+      if (!phone) throw new Error('Your account number is not valid. Go to Profile, then Edit profile.');
+      row.phone = phone;
+      return claim(phone).then(function () { return call('/rest/v1/bookings', { method: 'POST', json: row, prefer: 'return=minimal' }); }).then(function () {
+        var mine = read(B) || [];
+        mine.unshift({ id: id, at: Date.now(), lines: q.lines, shown_total: q.shown });
+        try { write(B, mine.slice(0, 50)); } catch (e) {}
+        profile(); alert('Booking sent. We will contact you.');
+      });
+    });
+    open(me);
+  }
+  window.nxBook = function () {
+    var q = window.nxQuote();
+    if (signedIn()) return bookForm(q);
+    pending = q; if (user()) login(); else signup();
+  };
+  window.nxAccount = function () {
+    if (admin()) return document.getElementById('nx-acct').click();
+    pending = null; if (signedIn()) profile(); else if (user()) login(); else signup();
+  };
+
+  /* ---------- admin: see and attend to bookings ---------- */
+  function bookings() {
+    var list = el('div', { 'class': 'nxu' }, [el('p', { 'class': 'note', text: 'Loading…' })]);
+    adm.textContent = '';
+    adm.appendChild(el('div', { 'class': 'nxu' }, [el('div', { 'class': 'top' }, [btn('‹ Back', function () { adm.close(); }), btn('Refresh', bookings)]), el('h3', { text: 'Bookings' }), btn('Free a phone number', function () {
+      var v = prompt('Phone number to free, so its owner can sign up again:'); if (v === null) return;
+      var phone = cleanPhone(v); if (!phone) return alert(BADPHONE);
+      call('/rest/v1/customer_phones?phone=eq.' + encodeURIComponent(phone), { method: 'DELETE', admin: true, prefer: 'return=representation' })
+        .then(function (r) { alert(r.length ? 'Done. That number can sign up again.' : 'That number was not found.'); }).catch(function (e) { alert(e.message); });
+    }), list]));
+    open(adm);
+    Promise.all([
+      call('/rest/v1/bookings?select=*&order=created_at.desc&limit=200', { admin: true }),
+      call('/rest/v1/booking_messages?select=booking_id&from_admin=is.false&read_at=is.null', { admin: true })
+    ]).then(function (got) {
+      var rows = got[0], unread = {}; got[1].forEach(function (x) { unread[x.booking_id] = (unread[x.booking_id] || 0) + 1; });
+      list.textContent = '';
+      if (!rows.length) list.appendChild(el('p', { 'class': 'note', text: 'No bookings yet.' }));
+      rows.forEach(function (b) {
+        var status = el('select', { 'aria-label': 'Status' }, STATES.map(function (s) { return el('option', { value: s, text: label(s) }); })); status.value = b.status;
+        var reply = el('textarea', { 'aria-label': 'Message to customer', placeholder: 'Message to customer (optional)', maxlength: 500 }); reply.value = b.reply || '';
+        var note = el('p', { 'class': 'note', role: 'status' });
+        var wa = (cleanPhone(b.phone) || b.phone).replace(/\D/g, '').replace(/^0/, '234');
+        var path = '/rest/v1/bookings?id=eq.' + b.id;
+        var card = el('div', { 'class': 'card' }, [
+          el('b', { text: b.name + ' · ' + b.phone }),
+          el('span', { text: 'Booked ' + new Date(b.created_at).toLocaleString('en-GB') + (b.wanted_date ? '\nNeeded by ' + b.wanted_date : '') + (b.email ? '\n' + b.email : '') }),
+          lines(b), b.rating ? el('b', { text: 'Rated ' + '★★★★★'.slice(0, b.rating) + (b.rating_note ? '\n' + b.rating_note : '') }) : null, el('span', { text: 'In naira: ₦' + Number(b.total).toLocaleString('en-NG') + (b.notes ? '\n' + b.notes : '') }),
+          btn('Chat with customer' + (unread[b.id] ? ' (' + unread[b.id] + ' new)' : ''), function () { chat(adm, b.id, b.name, true, bookings); }, ' main'),
+          el('a', { 'class': 'nx-btn', href: 'https://wa.me/' + wa, target: '_blank', rel: 'noopener', text: 'WhatsApp customer' }),
+          el('a', { 'class': 'nx-btn', href: 'tel:' + b.phone.replace(/[^\d+]/g, ''), text: 'Call customer' }),
+          status, reply,
+          btn('Save', function () {
+            call(path, { method: 'PATCH', admin: true, prefer: 'return=representation', json: { status: status.value, reply: reply.value.trim() || null } })
+              .then(function (r) { note.textContent = r.length ? 'Saved.' : 'Not saved. Log in again.'; }).catch(function (e) { note.textContent = e.message; });
+          }, ' main'),
+          btn('Delete', function () {
+            if (!confirm('Delete this booking?')) return;
+            call(path, { method: 'DELETE', admin: true, prefer: 'return=representation' })
+              .then(function (r) { if (r.length) card.remove(); else note.textContent = 'Not deleted. Log in again.'; }).catch(function (e) { note.textContent = e.message; });
+          }, ' danger'),
+          note
+        ]);
+        list.appendChild(card);
+      });
+    }).catch(function (e) { list.textContent = 'Could not load bookings. Log out and log in again. (' + e.message + ')'; });
+  }
+  var up = document.getElementById('nx-upload');
+  var see = btn('View bookings', function () { document.getElementById('nx-admin').close(); setTimeout(bookings, 150); }, ' main');
+  see.id = 'nx-bookbtn'; up.parentNode.parentNode.insertBefore(see, up.parentNode);
+})();
+</script>
+<style>
+/* soft light and dark look for the whole site */
+:root,:root[data-theme="light"]{--bg:#e8e6e3;--card:#e8e6e3;--soft:#e8e6e3;--ink:#222225;--mute:#5f5a57;--line:rgba(0,0,0,.07);--tint:#f3d9cc;--hdr:rgba(232,230,227,.9);--nm-lo:rgba(140,132,122,.38);--nm-hi:rgba(255,255,255,.9)}
+:root[data-theme="dark"]{--bg:#1d1b1e;--card:#1d1b1e;--soft:#1d1b1e;--ink:#f4efec;--mute:#b0a8a5;--line:rgba(255,255,255,.07);--tint:#3a261e;--hdr:rgba(29,27,30,.9);--nm-lo:rgba(0,0,0,.55);--nm-hi:rgba(255,255,255,.06)}
+html,body,main,section,.soft{background-color:var(--bg)}
+main section,.soft{background-image:none}
+main>.hero,:root:not([data-theme="dark"]) main>.hero{background:var(--bg);color:var(--ink)}
+main>.hero::before,main>.hero::after{display:none}
+.hero h1,:root:not([data-theme="dark"]) .hero h1,#story h2,:root:not([data-theme="dark"]) #story h2{color:var(--ink)}
+main>.hero .sub,:root:not([data-theme="dark"]) main>.hero .sub,#story p,:root:not([data-theme="dark"]) #story p{color:var(--mute)!important}
+.hero .gtext,:root:not([data-theme="dark"]) .hero .gtext{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+#story,:root:not([data-theme="dark"]) #story{background:var(--bg);color:var(--ink);padding:8px 16px;display:grid;gap:20px}
+#story .scene,#story .scene:nth-child(even),:root:not([data-theme="dark"]) #story .scene{background:var(--bg);border:0;border-radius:28px;min-height:44svh}
+footer{background:var(--bg);color:var(--ink)}
+footer :is(a,p,h2,h3,h4,li,span,small,b,strong,div){color:inherit}
+footer a.link:hover{color:var(--brand);background:none}
+/* raised */
+.panel,.sum,.card,.nx-card,#story .scene,details,.tip,.ipop-card,.nxu .card,#nxb,.nx-consent,#nx-sheet,
+.btn-ghost,.hero .btn-ghost,:root:not([data-theme="dark"]) .hero .btn-ghost,.hero .pill,:root:not([data-theme="dark"]) .hero .pill,.pill,.theme,.nx-btn:not(.main),.opt-body,.qty button,.mbar,#nxb-chips button{background-color:var(--bg)!important;color:var(--ink);border-color:transparent!important;box-shadow:6px 6px 14px var(--nm-lo),-6px -6px 14px var(--nm-hi)!important}
+.nx-btn.danger{color:#c0392b}
+#nx-dock{background:var(--bg)!important;border-color:transparent!important;box-shadow:6px 6px 16px var(--nm-lo),-4px -4px 12px var(--nm-hi)!important}
+#nx-sheet a{background:var(--bg);box-shadow:3px 3px 8px var(--nm-lo),-3px -3px 8px var(--nm-hi)}
+.btn-primary,.nx-btn.main{border-color:transparent;box-shadow:6px 6px 14px var(--nm-lo),-6px -6px 14px var(--nm-hi)!important}
+/* pressed in */
+input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select{background:var(--bg)!important;color:var(--ink);border-color:transparent!important;box-shadow:inset 4px 4px 9px var(--nm-lo),inset -4px -4px 9px var(--nm-hi)!important}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--brand)!important}
+.opt input:checked+.opt-body{box-shadow:inset 4px 4px 9px var(--nm-lo),inset -4px -4px 9px var(--nm-hi)!important;border-color:var(--brand)!important}
+.nxa .pill{box-shadow:inset 6px 6px 12px var(--lo),inset -6px -6px 12px var(--hi)!important}
+.nxa label.pill .tx input:not([type=file]){background:transparent!important;box-shadow:none!important;outline:0!important}
+#nx-user,#nx-book,#nx-admin,#nx-user:has(.nxa){background:var(--bg);color:var(--ink)}
 </style>
 </body>
 </html>
