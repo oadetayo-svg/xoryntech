@@ -2362,7 +2362,21 @@ window.NX_CONFIG = {
   });
 })();
 </script>
-<!-- NEXORYN OWNER LOGIN: paste this whole block just above </body> -->
+<!-- NEXORYN OWNER LOGIN: paste this whole block just above <style>#nx-admin #nx-menu{max-width:none}#nx-admin #nx-grid{display:block;text-align:left}#nx-grid .nxu{max-width:none;width:100%;grid-template-columns:minmax(0,1fr)}#nx-grid .card{width:100%;max-width:none;box-sizing:border-box}</style>
+<style>
+.nxu.tg{display:flex;flex-direction:column;height:100%;max-width:640px;gap:8px}
+.tg .tgh,.tg .bar2{display:flex;align-items:center;gap:8px}
+.tg .bar2 input{flex:1;min-width:0;border-radius:999px;padding:12px 16px}
+.tg .tgb{flex:none;width:46px;height:46px;border:0;border-radius:50%;background:var(--tint);color:var(--ink);font-size:1.2rem;cursor:pointer}
+.tg .tgb[hidden]{display:none}
+.tg .bar2 .tgb:last-child{background:var(--brand);color:#fff}
+.nxu.tg .msgs{flex:1;height:auto;min-height:0}
+.tg .msg img{display:block;max-width:100%;max-height:260px;border-radius:10px}
+.tg .msg audio{display:block;width:230px;max-width:100%}
+.tg .msg a{color:inherit}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+</style>
+</body> -->
 <style>
 #nx-acct{width:46px;height:46px;flex:none;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;font:800 1rem var(--head)}
 .nx-av{overflow:hidden}
@@ -2425,7 +2439,7 @@ window.NX_CONFIG = {
     <h3>Nexoryn Tech</h3>
     <p class="nx-role">Admin</p>
     <p class="nx-rating"><span class="nx-gold" id="nx-pstars"></span> <span id="nx-pavg"></span></p>
-    <ul class="nx-stats"><li><b id="nx-sp">–</b>Posts</li><li><b id="nx-sl">–</b>Likes</li><li><b id="nx-sc">–</b>Comments</li><li><b id="nx-sr">–</b>Reviews</li></ul>
+    <ul class="nx-stats"><li><b id="nx-sp">–</b>Bookings</li><li><b id="nx-sl">–</b>Likes</li><li><b id="nx-sc">–</b>Comments</li><li><b id="nx-sr">–</b>Reviews</li></ul>
     <div class="nx-pair"><button type="button" class="nx-btn main" id="nx-upload">Upload a post</button><button type="button" class="nx-btn" data-go="reviews">Reviews</button></div>
     <p class="note" id="nx-push-note" role="status"></p>
     <div id="nx-grid"></div>
@@ -2485,7 +2499,7 @@ window.busy = window.busy || function (f, p) {
   });
   function profile() {
     ['nx-sp', 'nx-sl', 'nx-sc', 'nx-sr', 'nx-pavg'].forEach(function (id) { $(id).innerHTML = '<i class="sk sk-num"></i>'; });
-    $('nx-grid').innerHTML = new Array(7).join('<i class="sk sk-tile"></i>');
+    if (window.nxAdminBookings) window.nxAdminBookings($('nx-grid'));
     $('nx-upload').onclick = function () { $('nx-menu').hidden = true; newF.hidden = false; };
     Promise.all([
       call('/rest/v1/posts?select=id,title,image,likes&order=position.desc'),
@@ -2493,20 +2507,12 @@ window.busy = window.busy || function (f, p) {
       call('/rest/v1/reviews?select=rating')
     ]).then(function (r) {
       var posts = r[0], n = r[2].length, avg = n ? r[2].reduce(function (t, x) { return t + x.rating; }, 0) / n : 0;
-      $('nx-sp').textContent = posts.length;
+      
       $('nx-sl').textContent = posts.reduce(function (t, x) { return t + (x.likes || 0); }, 0);
       $('nx-sc').textContent = r[1].length; $('nx-sr').textContent = n;
       $('nx-pstars').textContent = '★★★★★'.slice(0, Math.round(avg)) + '☆☆☆☆☆'.slice(Math.round(avg));
       $('nx-pavg').textContent = n ? avg.toFixed(1) + ' out of 5' : 'No reviews yet';
-      var grid = $('nx-grid'); grid.textContent = '';
-      posts.forEach(function (x) {
-        var a = document.createElement('a'); a.href = '#post-' + x.id; a.setAttribute('aria-label', x.title);
-        a.onclick = function () { dlg.close(); };
-        if (x.image) { var i = document.createElement('img'); i.src = x.image; i.alt = x.title; i.loading = 'lazy'; a.appendChild(i); }
-        else a.textContent = x.title;
-        grid.appendChild(a);
-      });
-    }).catch(function () { ['nx-sp', 'nx-sl', 'nx-sc', 'nx-sr'].forEach(function (id) { $(id).textContent = '–'; }); $('nx-grid').textContent = ''; $('nx-pavg').textContent = 'Could not load your status. Log in again.'; });
+      }).catch(function () { ['nx-sp', 'nx-sl', 'nx-sc', 'nx-sr'].forEach(function (id) { $(id).textContent = '–'; }); $('nx-pavg').textContent = 'Could not load your status. Log in again.'; });
   }
   function paint() {
     var on = !!session();
@@ -2852,7 +2858,7 @@ body{padding-bottom:90px}
 @keyframes drift{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-18px) rotate(8deg)}}
 @media (prefers-reduced-motion:reduce){.nx-file,.theme::after,.theme svg,#nx-dock svg{animation:none!important}}
 </style>
-<div id="nx-dock" role="navigation" aria-label="Quick menu"><span class="pill2"></span><button type="button" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="currentColor" opacity=".28" stroke="none"><path d="M5 10.5 12 4.5l7 6V20H5z"/></g><path d="M3 11l9-8 9 8M5 9.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5M10 21v-4a2 2 0 0 1 4 0v4"/></svg><em>Home</em></button><button type="button" aria-label="Services"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="currentColor" opacity=".28" stroke="none"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></g><path d="M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.500 18.500h5"/></svg><em>Services</em></button><button type="button" aria-label="Posts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="currentColor" opacity=".28" stroke="none"><rect x="3" y="3" width="18" height="18" rx="5"/></g><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="8.500" cy="8.500" r="1.500"/><path d="M21 15l-5-5L5 21"/></svg><em>Posts</em></button><button type="button" aria-label="Prices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="currentColor" opacity=".28" stroke="none"><path d="M3 12V4h8l10 10-7 7z"/></g><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9zM8 8h.01M11 14l4-4"/></svg><em>Prices</em></button><button type="button" aria-label="More"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="currentColor" opacity=".28" stroke="none"><circle cx="17.500" cy="17.500" r="3.500"/></g><circle cx="6.500" cy="6.500" r="3.500"/><circle cx="17.500" cy="6.500" r="3.500"/><circle cx="6.500" cy="17.500" r="3.500"/><circle cx="17.500" cy="17.500" r="3.500"/></svg><em>More</em></button><button type="button" aria-label="Profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="currentColor" opacity=".28" stroke="none"><circle cx="12" cy="8" r="4.500"/><path d="M4 21c0-4 4-6.500 8-6.500s8 2.500 8 6.500z"/></g><circle cx="12" cy="8" r="4.500"/><path d="M4 21c0-4 4-6.500 8-6.500s8 2.500 8 6.500"/></svg><em>Profile</em></button></div>
+<div id="nx-dock" role="navigation" aria-label="Quick menu"><span class="pill2"></span><button type="button" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="currentColor" opacity=".28" stroke="none"><path d="M5 10.5 12 4.5l7 6V20H5z"/></g><path d="M3 11l9-8 9 8M5 9.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5M10 21v-4a2 2 0 0 1 4 0v4"/></svg><em>Home</em></button><button type="button" aria-label="Services"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="currentColor" opacity=".28" stroke="none"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></g><path d="M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.500 18.500h5"/></svg><em>Services</em></button><button type="button" aria-label="Posts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="currentColor" opacity=".28" stroke="none"><rect x="3" y="3" width="18" height="18" rx="5"/></g><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="8.500" cy="8.500" r="1.500"/><path d="M21 15l-5-5L5 21"/></svg><em>Posts</em></button><button type="button" aria-label="Prices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="currentColor" opacity=".28" stroke="none"><path d="M3 12V4h8l10 10-7 7z"/></g><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9zM8 8h.01M11 14l4-4"/></svg><em>Prices</em></button><button type="button" aria-label="More"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="currentColor" opacity=".28" stroke="none"><circle cx="17.500" cy="17.500" r="3.500"/></g><circle cx="6.500" cy="6.500" r="3.500"/><circle cx="17.500" cy="6.500" r="3.500"/><circle cx="6.500" cy="17.500" r="3.500"/><circle cx="17.500" cy="17.500" r="3.500"/></svg><em>More</em></button><button type="button" aria-label="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><em>Chat</em></button><button type="button" aria-label="Profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="currentColor" opacity=".28" stroke="none"><circle cx="12" cy="8" r="4.500"/><path d="M4 21c0-4 4-6.500 8-6.500s8 2.500 8 6.500z"/></g><circle cx="12" cy="8" r="4.500"/><path d="M4 21c0-4 4-6.500 8-6.500s8 2.500 8 6.500"/></svg><em>Profile</em></button></div>
 <script>
 (function () {
   var dock = document.getElementById('nx-dock'), all = dock.querySelectorAll('button'), pill = dock.firstChild;
@@ -2865,7 +2871,8 @@ body{padding-bottom:90px}
     b.onclick = function (e) {
       e.stopPropagation(); pick(i);
       if (i === 4) { var sh = document.getElementById('nx-sheet'); sh.hidden = !sh.hidden; return; }
-      if (i === 5) { window.nxAccount(); return; }
+      if (i === 5) { window.nxChat(); return; }
+      if (i === 6) { window.nxAccount(); return; }
       location.hash = ['#top', '#services', '#blog', '#calculator'][i];
       if (i === 0) scrollTo({ top: 0, behavior: 'smooth' });
     };
@@ -2919,7 +2926,7 @@ header nav{display:none!important}
 #nx-dock button.on{color:#fff}
 #nx-dock em,#nx-dock .on em{max-width:none;opacity:1;font-size:.66rem}
 #nx-dock svg{width:21px;height:21px}
-#nx-dock .pill2{top:4px;bottom:4px;left:calc(5px + (100% - 10px) * var(--i,0) / 6);width:calc((100% - 10px) / 6);background:linear-gradient(160deg,#ff9a4d,var(--brand));box-shadow:inset 0 2px 2px rgba(255,255,255,.55),0 6px 16px -4px var(--brand);transition:left .5s cubic-bezier(.3,1.5,.5,1);animation:liquid 4s ease-in-out infinite}
+#nx-dock .pill2{top:4px;bottom:4px;left:calc(5px + (100% - 10px) * var(--i,0) / 7);width:calc((100% - 10px) / 7);background:linear-gradient(160deg,#ff9a4d,var(--brand));box-shadow:inset 0 2px 2px rgba(255,255,255,.55),0 6px 16px -4px var(--brand);transition:left .5s cubic-bezier(.3,1.5,.5,1);animation:liquid 4s ease-in-out infinite}
 @keyframes liquid{0%,100%{border-radius:48% 52% 50% 50%/55% 55% 45% 45%}50%{border-radius:52% 48% 46% 54%/45% 48% 52% 55%}}
 #nx-sheet{bottom:calc(92px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--card) 70%,transparent);border:1px solid color-mix(in srgb,var(--ink) 16%,transparent);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%)}
 #nx-sheet a{color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent)}
@@ -2940,7 +2947,7 @@ header .logo{font-size:1.05rem}
 #nx-dock svg{width:20px;height:20px}
 #nx-dock button,#nx-dock button.on{gap:1px}
 #nx-dock em,#nx-dock .on em{font-size:.6rem}
-#nx-dock .pill2{left:calc(4px + (100% - 8px) * var(--i,0) / 6);width:calc((100% - 8px) / 6)}
+#nx-dock .pill2{left:calc(4px + (100% - 8px) * var(--i,0) / 7);width:calc((100% - 8px) / 7)}
 #nx-sheet{bottom:calc(78px + env(safe-area-inset-bottom,0px));gap:6px;padding:9px}
 #nx-sheet a{padding:10px;font-size:.82rem}
 .wa,#nxb-open{width:46px!important;height:46px!important;right:16px!important}
@@ -3270,41 +3277,93 @@ body.view-calc .wa,body.view-calc #nxb-open{display:none}
   }
   // one chat per booking; ✓ means sent, ✓✓ means the other side has opened it
   function chat(dlg, id, title, asAdmin, back) {
+    var MAX = 10485760, PRE = base + '/storage/v1/object/public/chat/', seen = {}, rec = null, timer;
     var head = el('div', {}), box = el('div', { 'class': 'msgs', 'aria-live': 'polite' }), note = el('p', { 'class': 'note', role: 'alert' });
-    var input = el('input', { 'aria-label': 'Message', placeholder: 'Type a message', maxlength: 800, autocomplete: 'off' });
-    var send = el('button', { 'class': 'nx-btn main', text: 'Send' }), last = '';
-    var f = el('form', { 'class': 'nxu' }, [el('div', { 'class': 'top' }, [btn('‹ Back', function () { clearInterval(timer); back(); })]), el('h3', { text: title }), head, box, input, send, note]);
+    var input = el('input', { 'aria-label': 'Message', placeholder: 'Message', maxlength: 800, autocomplete: 'off' });
+    var pick = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/gif,image/webp,audio/*,video/mp4,.pdf,.txt,.zip,.doc,.docx,.xls,.xlsx,.ppt,.pptx', hidden: '' });
+    function round(text, name, run) { return el('button', { type: 'button', 'class': 'tgb', text: text, 'aria-label': name, onclick: run }); }
+    var clip = round('📎', 'Attach a file', function () { pick.click(); });
+    var cancel = round('✕', 'Cancel voice note', function () { stop(false); }); cancel.hidden = true;
+    var act = round('🎤', 'Record a voice note', function () { if (rec) stop(true); else if (input.value.trim()) f.requestSubmit(); else record(); });
+    function icon() { act.textContent = rec || input.value.trim() ? '➤' : '🎤'; act.setAttribute('aria-label', rec ? 'Send voice note' : input.value.trim() ? 'Send' : 'Record a voice note'); }
+    input.oninput = icon;
+    var f = el('form', { 'class': 'nxu tg' }, [el('div', { 'class': 'tgh' }, [round('‹', 'Back', function () { stop(false); clearInterval(timer); back(); }), el('b', { text: title })]), head, box, note, el('div', { 'class': 'bar2' }, [clip, cancel, input, act]), pick]);
     dlg.textContent = ''; dlg.appendChild(f); open(dlg);
     var path = '/rest/v1/booking_messages?booking_id=eq.' + id;
+    function post(text) {
+      return asAdmin ? call('/rest/v1/booking_messages', { method: 'POST', admin: true, prefer: 'return=minimal', json: { booking_id: id, from_admin: true, body: text } })
+        : call('/rest/v1/rpc/chat_send', { method: 'POST', json: { p_id: id, p_body: text } });
+    }
+    function upload(blob, name) {
+      if (blob.size > MAX) { note.textContent = 'That file is over 10 MB.'; return; }
+      var ext = (name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5);
+      var key = id + '/' + uuid() + '.' + ext, s = admin(), h = { apikey: C.key, 'Content-Type': blob.type.split(';')[0] || 'application/octet-stream' };
+      if (asAdmin && s) h.Authorization = 'Bearer ' + s.token; else if (C.key.indexOf('eyJ') === 0) h.Authorization = 'Bearer ' + C.key;
+      note.textContent = 'Sending…'; clip.disabled = act.disabled = true;
+      fetch(base + '/storage/v1/object/chat/' + key, { method: 'POST', headers: h, body: blob }).then(function (r) {
+        if (!r.ok) throw new Error('Could not send the file. Check your internet and try again.');
+        return post('[file]' + PRE + key + '|' + name.replace(/[|\n]/g, ' ').slice(-60));
+      }).then(function () { note.textContent = ''; load(); }).catch(function (e) { note.textContent = e.message; }).then(function () { clip.disabled = act.disabled = false; });
+    }
+    pick.onchange = function () { if (pick.files[0]) upload(pick.files[0], pick.files[0].name); pick.value = ''; };
+    function record() {
+      if (!navigator.mediaDevices || !window.MediaRecorder) { note.textContent = 'This browser cannot record voice notes. Attach an audio file instead.'; return; }
+      act.disabled = true;
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        act.disabled = false;
+        if (!f.isConnected || !dlg.open) return stream.getTracks().forEach(function (t) { t.stop(); });
+        var parts = [], m = new MediaRecorder(stream); rec = m;
+        m.ondataavailable = function (e) { parts.push(e.data); };
+        m.onstop = function () {
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          if (m.keep) upload(new Blob(parts, { type: m.mimeType }), 'Voice note.' + (m.mimeType.indexOf('mp4') > -1 ? 'm4a' : m.mimeType.indexOf('ogg') > -1 ? 'ogg' : 'webm'));
+        };
+        m.start(); cancel.hidden = false; clip.hidden = true; input.disabled = true; input.placeholder = '● Recording…'; icon();
+      }).catch(function () { act.disabled = false; note.textContent = 'Allow the microphone to record a voice note.'; });
+    }
+    function stop(keep) {
+      if (!rec) return;
+      var m = rec; rec = null; m.keep = keep; m.stop();
+      cancel.hidden = true; clip.hidden = false; input.disabled = false; input.placeholder = 'Message'; icon();
+    }
+    dlg.addEventListener('close', function () { stop(false); }, { once: true });
+    function content(body) {
+      var at = body.lastIndexOf('|'), url = body.slice(6, at), name = body.slice(at + 1);
+      if (body.indexOf('[file]') !== 0 || at < 0 || url.indexOf(PRE) !== 0) return el('span', { text: body });
+      if (/^Voice note\./.test(name)) return el('audio', { src: url, controls: '', preload: 'metadata' });
+      var link = el('a', { href: url, target: '_blank', rel: 'noopener' });
+      if (/\.(png|jpe?g|gif|webp)$/i.test(url)) link.appendChild(el('img', { src: url, alt: name, onload: function () { box.scrollTop = box.scrollHeight; } }));
+      else link.textContent = '📄 ' + name;
+      return link;
+    }
     function load() {
-      if (!f.isConnected || !dlg.open) return clearInterval(timer);
+      if (!f.isConnected || !dlg.open) { stop(false); return clearInterval(timer); }
       if (document.hidden) return;
       var get = asAdmin
         ? call(path + '&from_admin=is.false&read_at=is.null', { method: 'PATCH', admin: true, json: { read_at: new Date().toISOString() } })
             .then(function () { return call(path + '&select=*&order=id', { admin: true }); }).then(function (m) { return { messages: m }; })
         : call('/rest/v1/rpc/chat_open', { method: 'POST', json: { p_id: id, p_seen: true } });
       get.then(function (d) {
-        note.textContent = '';
-        var now = JSON.stringify(d); if (now === last) return; last = now;
+        if (note.textContent === 'Loading…') note.textContent = '';
         head.textContent = ''; if (d.status) head.appendChild(tracker(d.status));
-        box.textContent = '';
-        if (!d.messages.length) box.appendChild(el('p', { 'class': 'note', text: 'No messages yet.' }));
+        var added = false;
         d.messages.forEach(function (m) {
-          var mine = m.from_admin === asAdmin;
-          var time = new Date(m.created_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-          box.appendChild(el('div', { 'class': 'msg' + (mine ? ' me' : '') }, [el('span', { text: m.body }), el('small', { text: time + (mine ? (m.read_at ? ' ✓✓ Read' : ' ✓ Sent') : '') })]));
+          var mine = m.from_admin === asAdmin, row = seen[m.id];
+          if (!row) {
+            row = seen[m.id] = el('small', {});
+            box.appendChild(el('div', { 'class': 'msg' + (mine ? ' me' : '') }, [content(m.body), row])); added = true;
+          }
+          row.textContent = new Date(m.created_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + (mine ? (m.read_at ? ' ✓✓' : ' ✓') : '');
         });
-        box.scrollTop = box.scrollHeight;
+        if (added) box.scrollTop = box.scrollHeight;
       }).catch(function (e) { note.textContent = e.message; });
     }
     f.onsubmit = function (e) {
-      e.preventDefault(); var text = input.value.trim(); if (!text) return;
-      send.disabled = true;
-      (asAdmin ? call('/rest/v1/booking_messages', { method: 'POST', admin: true, prefer: 'return=minimal', json: { booking_id: id, from_admin: true, body: text } })
-        : call('/rest/v1/rpc/chat_send', { method: 'POST', json: { p_id: id, p_body: text } }))
-        .then(function () { input.value = ''; load(); }).catch(function (e) { note.textContent = e.message; }).then(function () { send.disabled = false; });
+      e.preventDefault(); var text = input.value.trim(); if (!text || rec) return;
+      act.disabled = true;
+      post(text).then(function () { input.value = ''; icon(); load(); }).catch(function (e) { note.textContent = e.message; }).then(function () { act.disabled = false; });
     };
-    var timer = setInterval(load, 5000); load();
+    timer = setInterval(load, 5000); load();
   }
 
   function label(status) { return status === 'Done' ? 'Delivered' : status; }
@@ -3329,7 +3388,7 @@ body.view-calc .wa,body.view-calc #nxb-open{display:none}
   function profile() {
     var u = user(), mine = read(B) || [], state = {}, ratings = {}, unread = {}, tab = 'all';
     function num(labelText) { var n = el('b', { text: '0' }); return { n: n, box: el('li', {}, [n, el('span', { text: labelText })]) }; }
-    var total = num('Bookings'), done = num('Delivered'), rated = num('Rated');
+    var total = num('Bookings'), done = num('Delivered');
     var face = u.pic ? el('img', { src: u.pic, alt: 'Your picture' }) : el('span', { 'aria-hidden': 'true', text: u.name.charAt(0).toUpperCase() });
     var ring = el('button', { type: 'button', 'class': 'ring', 'aria-label': 'Change profile picture', onclick: edit }, [face, el('i', { 'aria-hidden': 'true', text: '+' })]);
     var list = el('div', { 'class': 'posts' });
@@ -3338,17 +3397,17 @@ body.view-calc .wa,body.view-calc #nxb-open{display:none}
     });
     var box = el('div', { 'class': 'nxu ig' }, [
       el('div', { 'class': 'top' }, [btn('‹', function () { me.close(); }), el('b', { text: u.name }), btn('Log out', function () { localStorage.removeItem(IN); login(); }, ' danger')]),
-      el('div', { 'class': 'head' }, [ring, el('ul', {}, [total.box, done.box, rated.box])]),
-      el('div', { 'class': 'bio' }, [el('b', { text: u.name }), el('span', { text: u.phone }), u.email ? el('span', { text: u.email }) : null]),
+      el('div', { 'class': 'head' }, [ring, el('ul', {}, [total.box, done.box])]),
+      el('div', { 'class': 'bio' }, [el('b', { text: u.name }), ]),
       el('div', { 'class': 'pair' }, [btn('Edit profile', edit), btn('Book a service', function () { me.close(); setTimeout(function () { location.hash = '#calculator'; }, 150); }, ' main')]),
-      el('div', { 'class': 'tabs', role: 'tablist' }, tabs), list, adminLink()
+      el('div', { 'class': 'tabs', role: 'tablist' }, tabs), list
     ]);
     me.textContent = ''; me.appendChild(box); open(me);
     function status(b) { return state[b.id] ? state[b.id].status : 'New'; }
     function draw() {
       total.n.textContent = mine.length;
       done.n.textContent = mine.filter(function (b) { return status(b) === 'Done'; }).length;
-      rated.n.textContent = Object.keys(ratings).length;
+      
       tabs.forEach(function (t) { t.setAttribute('aria-selected', t.dataset.t === tab); });
       list.textContent = '';
       var shown = mine.filter(function (b) { var st = status(b); return tab === 'all' || (tab === 'done' ? st === 'Done' : st !== 'Done' && st !== 'Declined'); });
@@ -3366,6 +3425,7 @@ body.view-calc .wa,body.view-calc #nxb-open{display:none}
     }
     draw();
     if (!mine.length) return;
+    var refresh = setInterval(function () { if (!box.isConnected || !me.open) return clearInterval(refresh); if (!document.hidden && !box.querySelector('.rate')) profile(); }, 20000);
     var ids = { p_ids: mine.map(function (b) { return b.id; }) };
     function ask(fn) { return call('/rest/v1/rpc/' + fn, { method: 'POST', json: ids }); }
     Promise.all([ask('booking_status'), ask('booking_ratings'), ask('chat_unread')]).then(function (got) {
@@ -3413,41 +3473,50 @@ body.view-calc .wa,body.view-calc #nxb-open{display:none}
   };
 
   /* ---------- admin: see and attend to bookings ---------- */
-  function bookings() {
+  function bookings(host) {
+    if (!(host instanceof Element)) host = null;
+    function talk(b) {
+      if (!host) return chat(adm, b.id, b.name, true, bookings);
+      document.getElementById('nx-admin').close();
+      setTimeout(function () { chat(adm, b.id, b.name, true, function () { adm.close(); setTimeout(window.nxAccount, 150); }); }, 150);
+    }
     var list = el('div', { 'class': 'nxu' }, [el('p', { 'class': 'note', text: 'Loading…' })]);
-    adm.textContent = '';
-    adm.appendChild(el('div', { 'class': 'nxu' }, [el('div', { 'class': 'top' }, [btn('‹ Back', function () { adm.close(); }), btn('Refresh', bookings)]), el('h3', { text: 'Bookings' }), btn('Free a phone number', function () {
+    var into = host || adm; into.textContent = '';
+    into.appendChild(el('div', { 'class': 'nxu' }, [el('div', { 'class': 'top' }, [host ? null : btn('‹ Back', function () { adm.close(); }), btn('Refresh', function () { bookings(host); })].filter(Boolean)), el('h3', { text: 'Bookings' }), btn('Free a phone number', function () {
       var v = prompt('Phone number to free, so its owner can sign up again:'); if (v === null) return;
       var phone = cleanPhone(v); if (!phone) return alert(BADPHONE);
       call('/rest/v1/customer_phones?phone=eq.' + encodeURIComponent(phone), { method: 'DELETE', admin: true, prefer: 'return=representation' })
         .then(function (r) { alert(r.length ? 'Done. That number can sign up again.' : 'That number was not found.'); }).catch(function (e) { alert(e.message); });
     }), list]));
-    open(adm);
+    if (!host) open(adm);
     Promise.all([
       call('/rest/v1/bookings?select=*&order=created_at.desc&limit=200', { admin: true }),
       call('/rest/v1/booking_messages?select=booking_id&from_admin=is.false&read_at=is.null', { admin: true })
     ]).then(function (got) {
+      if (host) document.getElementById('nx-sp').textContent = got[0].length;
       var rows = got[0], unread = {}; got[1].forEach(function (x) { unread[x.booking_id] = (unread[x.booking_id] || 0) + 1; });
       list.textContent = '';
       if (!rows.length) list.appendChild(el('p', { 'class': 'note', text: 'No bookings yet.' }));
       rows.forEach(function (b) {
-        var status = el('select', { 'aria-label': 'Status' }, STATES.map(function (s) { return el('option', { value: s, text: label(s) }); })); status.value = b.status;
+        var current = b.status, state = el('span', { text: label(current) });
         var reply = el('textarea', { 'aria-label': 'Message to customer', placeholder: 'Message to customer (optional)', maxlength: 500 }); reply.value = b.reply || '';
         var note = el('p', { 'class': 'note', role: 'status' });
         var wa = (cleanPhone(b.phone) || b.phone).replace(/\D/g, '').replace(/^0/, '234');
         var path = '/rest/v1/bookings?id=eq.' + b.id;
+        function save(next) {
+          note.textContent = 'Saving…';
+          call(path, { method: 'PATCH', admin: true, prefer: 'return=representation', json: { status: next, reply: reply.value.trim() || null } })
+            .then(function (r) { if (!r.length) { note.textContent = 'Not saved. Log in again.'; return; } current = next; state.textContent = label(next); note.textContent = 'Saved. The client can now see it.'; }).catch(function (e) { note.textContent = e.message; });
+        }
         var card = el('div', { 'class': 'card' }, [
           el('b', { text: b.name + ' · ' + b.phone }),
           el('span', { text: 'Booked ' + new Date(b.created_at).toLocaleString('en-GB') + (b.wanted_date ? '\nNeeded by ' + b.wanted_date : '') + (b.email ? '\n' + b.email : '') }),
           lines(b), b.rating ? el('b', { text: 'Rated ' + '★★★★★'.slice(0, b.rating) + (b.rating_note ? '\n' + b.rating_note : '') }) : null, el('span', { text: 'In naira: ₦' + Number(b.total).toLocaleString('en-NG') + (b.notes ? '\n' + b.notes : '') }),
-          btn('Chat with customer' + (unread[b.id] ? ' (' + unread[b.id] + ' new)' : ''), function () { chat(adm, b.id, b.name, true, bookings); }, ' main'),
+          btn('Chat with customer' + (unread[b.id] ? ' (' + unread[b.id] + ' new)' : ''), function () { talk(b); }, ' main'),
           el('a', { 'class': 'nx-btn', href: 'https://wa.me/' + wa, target: '_blank', rel: 'noopener', text: 'WhatsApp customer' }),
           el('a', { 'class': 'nx-btn', href: 'tel:' + b.phone.replace(/[^\d+]/g, ''), text: 'Call customer' }),
-          status, reply,
-          btn('Save', function () {
-            call(path, { method: 'PATCH', admin: true, prefer: 'return=representation', json: { status: status.value, reply: reply.value.trim() || null } })
-              .then(function (r) { note.textContent = r.length ? 'Saved.' : 'Not saved. Log in again.'; }).catch(function (e) { note.textContent = e.message; });
-          }, ' main'),
+          el('b', { text: 'Status' }), state, el('div', { 'class': 'quick' }, [['Accepted', 'Accept'], ['In progress', 'In progress'], ['Done', 'Delivered'], ['Declined', 'Decline']].map(function (x) { return btn(x[1], function () { save(x[0]); }); })), reply,
+          btn('Send message to customer', function () { save(current); }, ' main'),
           btn('Delete', function () {
             if (!confirm('Delete this booking?')) return;
             call(path, { method: 'DELETE', admin: true, prefer: 'return=representation' })
@@ -3459,9 +3528,31 @@ body.view-calc .wa,body.view-calc #nxb-open{display:none}
       });
     }).catch(function (e) { list.textContent = 'Could not load bookings. Log out and log in again. (' + e.message + ')'; });
   }
-  var up = document.getElementById('nx-upload');
-  var see = btn('View bookings', function () { document.getElementById('nx-admin').close(); setTimeout(bookings, 150); }, ' main');
-  see.id = 'nx-bookbtn'; up.parentNode.parentNode.insertBefore(see, up.parentNode);
+  window.nxAdminBookings = bookings;
+
+  /* ---------- Chat button in the bottom menu ---------- */
+  window.nxChat = function () {
+    if (!admin() && !signedIn()) return window.nxAccount();
+    var owner = !!admin(), dlg = owner ? adm : me;
+    var list = el('div', { 'class': 'nxu' }, [el('p', { 'class': 'note', text: 'Loading…' })]);
+    dlg.textContent = '';
+    dlg.appendChild(el('div', { 'class': 'nxu' }, [el('div', { 'class': 'top' }, [btn('‹ Back', function () { dlg.close(); })]), el('h3', { text: 'Chats' }), list]));
+    open(dlg);
+    function row(b, text) { return btn(text, function () { chat(dlg, b.id, owner ? b.name : 'Booking chat', owner, window.nxChat); }); }
+    function fill(rows) {
+      list.textContent = '';
+      if (!rows.length) list.appendChild(el('p', { 'class': 'note', text: owner ? 'No bookings to chat about yet.' : 'No chats yet. Book a service to start one.' }));
+      rows.forEach(function (x) { list.appendChild(x); });
+    }
+    if (!owner) return fill((read(B) || []).map(function (b, i) { return el('div', { 'class': 'card' }, [lines(b), row(b, 'Open chat')]); }));
+    Promise.all([
+      call('/rest/v1/bookings?select=id,name&order=created_at.desc&limit=200', { admin: true }),
+      call('/rest/v1/booking_messages?select=booking_id&from_admin=is.false&read_at=is.null', { admin: true })
+    ]).then(function (got) {
+      var n = {}; got[1].forEach(function (x) { n[x.booking_id] = (n[x.booking_id] || 0) + 1; });
+      fill(got[0].map(function (b) { return row(b, b.name + (n[b.id] ? ' (' + n[b.id] + ' new)' : '')); }));
+    }).catch(function (e) { list.textContent = 'Could not load chats. (' + e.message + ')'; });
+  };
 })();
 </script>
 <style>
@@ -3494,6 +3585,20 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--brand)!important
 .nxa .pill{box-shadow:inset 6px 6px 12px var(--lo),inset -6px -6px 12px var(--hi)!important}
 .nxa label.pill .tx input:not([type=file]){background:transparent!important;box-shadow:none!important;outline:0!important}
 #nx-user,#nx-book,#nx-admin,#nx-user:has(.nxa){background:var(--bg);color:var(--ink)}
+</style>
+<style>#nx-admin #nx-menu{max-width:none}#nx-admin #nx-grid{display:block;text-align:left}#nx-grid .nxu{max-width:none;width:100%;grid-template-columns:minmax(0,1fr)}#nx-grid .card{width:100%;max-width:none;box-sizing:border-box}</style>
+<style>
+.nxu.tg{display:flex;flex-direction:column;height:100%;max-width:640px;gap:8px}
+.tg .tgh,.tg .bar2{display:flex;align-items:center;gap:8px}
+.tg .bar2 input{flex:1;min-width:0;border-radius:999px;padding:12px 16px}
+.tg .tgb{flex:none;width:46px;height:46px;border:0;border-radius:50%;background:var(--tint);color:var(--ink);font-size:1.2rem;cursor:pointer}
+.tg .tgb[hidden]{display:none}
+.tg .bar2 .tgb:last-child{background:var(--brand);color:#fff}
+.nxu.tg .msgs{flex:1;height:auto;min-height:0}
+.tg .msg img{display:block;max-width:100%;max-height:260px;border-radius:10px}
+.tg .msg audio{display:block;width:230px;max-width:100%}
+.tg .msg a{color:inherit}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 </style>
 </body>
 </html>
