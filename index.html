@@ -2959,7 +2959,7 @@ main>.hero .sub{color:#f3ddd0!important;opacity:1;margin-inline:auto}
 @keyframes reveal{from{opacity:0;transform:translateY(40px);filter:blur(10px)}}
 @media (prefers-reduced-motion:reduce){.hero,.hero *,.hero::before,.hero::after,#story *{animation:none!important}}
 </style>
-<script src="portfolio.js"></script>
+<script src="portfolio.js?v=2"></script>
 <style>
 /* estimate bar: only on the Prices page, and above the bottom menu */
 .mbar{display:none!important}
@@ -2968,6 +2968,22 @@ body.view-calc .mbar.on{display:flex!important;bottom:calc(78px + env(safe-area-
 .mbar b{font-size:1.15rem}
 body.view-calc .wa,body.view-calc #nxb-open{display:none}
 }
+</style>
+<style>#work a.btn{display:table;margin:14px auto 0;padding:7px 14px;font-size:.8rem}</style>
+<style>
+/* light version of the home page */
+:root:not([data-theme="dark"]) main>.hero{background:radial-gradient(120% 80% at 50% 100%,#ffd9c2,#fff8f3 70%);color:#1f1411}
+:root:not([data-theme="dark"]) .hero h1{color:#1f1411}
+:root:not([data-theme="dark"]) main>.hero .sub{color:#4a342b!important}
+:root:not([data-theme="dark"]) .hero .gtext{background:linear-gradient(90deg,#b8400f,#e8641f);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root:not([data-theme="dark"]) .hero .pill{background:#fff;color:#1f1411;border-color:rgba(0,0,0,.12)}
+:root:not([data-theme="dark"]) .hero .btn-ghost{background:#fff;color:#1f1411;border-color:rgba(0,0,0,.15)}
+:root:not([data-theme="dark"]) #story{background:#fff8f3;color:#1f1411}
+:root:not([data-theme="dark"]) #story h2{color:#1f1411}
+:root:not([data-theme="dark"]) #story p{color:#5a4036}
+:root:not([data-theme="dark"]) #story .scene{border-top-color:rgba(0,0,0,.08)}
+:root:not([data-theme="dark"]) #story .scene span{color:#b8400f}
+:root:not([data-theme="dark"]) #story small{-webkit-text-stroke-color:rgba(184,64,15,.55)}
 </style>
 </body>
 </html>
