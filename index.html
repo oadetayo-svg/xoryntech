@@ -1034,9 +1034,8 @@ dialog.nx-dlg#nx-login.drag{transform:translateX(-105%);box-shadow:24px 0 50px r
           <input type="radio" name="rating" id="s2" value="2"><label for="s2" title="2 stars">&#9733;<span class="nx-sr">2 stars</span></label>
           <input type="radio" name="rating" id="s1" value="1"><label for="s1" title="1 star">&#9733;<span class="nx-sr">1 star</span></label>
         </fieldset>
-        <label>Your name<input name="name" maxlength="50" autocomplete="name" required></label>
         <label>Your review<textarea name="body" maxlength="600" required></textarea></label>
-        <p class="note">Your name, rating and review will be public. See our <a href="#privacy">Privacy policy</a>.</p>
+        <p class="note">Your profile name, picture, rating and review will be public. See our <a href="#privacy">Privacy policy</a>.</p>
         <button class="btn btn-primary" type="submit">Post review</button>
       </form>
       <p class="nx-empty" id="nx-review-closed" hidden>Online reviews open soon.</p>
@@ -1253,7 +1252,7 @@ dialog.nx-dlg#nx-login.drag{transform:translateX(-105%);box-shadow:24px 0 50px r
       <p>Last updated: 31 December 2026. This explains how Nexoryn Tech handles your information, in line with the Nigeria Data Protection Act 2023.</p>
       <h3>What we collect</h3>
       <ul>
-        <li><b>Comments and reviews:</b> the name, text and rating you submit. These are public.</li>
+        <li><b>Comments and reviews:</b> your profile name and picture, and the text and rating you submit. These are public.</li>
         <li><b>Likes:</b> a random ID made in your browser, so one browser counts once. It does not contain your name.</li>
         <li><b>Contact and quotes:</b> what you send us by email or WhatsApp. The contact form opens your own email app.</li>
       </ul>
@@ -2146,6 +2145,33 @@ window.NX_CONFIG = {
       reviews=d.reviews.sort(function(a,b){return b.created_at<a.created_at?-1:1;});render();
     }).catch(function(e){loadFailed=true;render();toast('Could not load posts: '+e.message);});
   }
+  /* who is posting: the signed-in profile */
+  function poster(){
+    if((get('sessionStorage','nx-owner')||{}).exp>Date.now())return {name:'Nexoryn Tech'};
+    var u=get('localStorage','nx-user');
+    if(u&&get('localStorage','nx-user-in'))return {name:String(u.name).slice(0,50),pic:u.pic};
+    toast('Sign in or join first, then post.');window.nxAccount();return null;
+  }
+  function small(src){
+    return new Promise(function(ok){
+      if(!src)return ok(null);
+      var i=new Image();i.onload=function(){var c=document.createElement('canvas');c.width=c.height=96;c.getContext('2d').drawImage(i,0,0,96,96);ok(c.toDataURL('image/jpeg',.8));};
+      i.onerror=function(){ok(null);};i.src=src;
+    });
+  }
+  function publish(table,row,me){
+    return small(me.pic).then(function(pic){
+      if(!pic)return add(table,row);
+      return add(table,Object.assign({pic:pic},row)).catch(function(e){
+        if(/\bpic\b/.test(e.message))return add(table,row);
+        throw e;
+      });
+    });
+  }
+  function face(name,pic){
+    if(String(pic).indexOf('data:image/jpeg;base64,')!==0)return avatar(name);
+    var a=el('span','nx-av'),i=el('img');i.src=pic;i.alt='';i.style.cssText='width:100%;height:100%;margin:0;border-radius:50%;object-fit:cover';a.appendChild(i);return a;
+  }
   /* rendering */
   var avatar=function(name){
     var h=2166136261,k=String(name||'?').trim().toLowerCase(),i;
@@ -2180,25 +2206,25 @@ window.NX_CONFIG = {
     if(mine.length){ // avatar fan-out
       var names=mine.map(function(c){return c.name;}).filter(function(v,i,s){return s.indexOf(v)===i;}).slice(0,5);
       var fan=btn('nx-fan',null,function(){fan.classList.toggle('open');});fan.setAttribute('aria-label','Comments from '+names.join(', '));
-      names.forEach(function(x){var av=avatar(x);av.title=x;fan.appendChild(av);});acts.appendChild(fan);
+      names.forEach(function(x){var av=face(x,mine.filter(function(c){return c.name===x;}).pop().pic);av.title=x;fan.appendChild(av);});acts.appendChild(fan);
     }
     a.appendChild(acts);
     var body=el('div','nx-body');body.appendChild(el('h3','',p.title));body.firstChild.style.marginTop='4px';
     if(p.body)body.appendChild(el('p','',p.body));
     var ul=el('ul','nx-comments');
     mine.forEach(function(c){
-      var li=el('li'),t=el('span','nx-t');li.dataset.id=c.id;li.appendChild(avatar(c.name));t.appendChild(el('b','',c.name+' '));t.appendChild(document.createTextNode(c.body));li.appendChild(t);
+      var li=el('li'),t=el('span','nx-t');li.dataset.id=c.id;li.appendChild(face(c.name,c.pic));t.appendChild(el('b','',c.name+' '));t.appendChild(document.createTextNode(c.body));li.appendChild(t);
       ul.appendChild(li);
     });
     panel.appendChild(ul);
     if(live){
       var f=el('form','nx-form');
-      f.innerHTML='<label>Your name<input name="name" maxlength="50" required></label><label>Comment<input name="body" maxlength="500" required></label><button type="submit" class="nx-btn main">Post comment</button>';
-      f.elements.name.value=(prefs()&&get('localStorage','nx-name'))||'';
+      f.innerHTML='<label>Comment<input name="body" maxlength="500" required></label><button type="submit" class="nx-btn main">Post comment</button>';
       f.onsubmit=function(e){e.preventDefault();
-        var name=f.elements.name.value.trim(),text=f.elements.body.value.trim();if(!name||!text)return toast('Enter your name and comment.');
-        busy(f,add('comments',{post_id:p.id,name:name,body:text}).then(function(){
-          if(prefs())set('localStorage','nx-name',name);toast('Comment posted',true);
+        var text=f.elements.body.value.trim();if(!text)return toast('Write your comment.');
+        var me=poster();if(!me)return;
+        busy(f,publish('comments',{post_id:p.id,name:me.name,body:text},me).then(function(){
+          toast('Comment posted',true);
           return load().then(function(){var pn=$('c-'+p.id);if(pn){pn.hidden=false;pn.parentNode.parentNode.querySelector('[aria-controls]').setAttribute('aria-expanded','true');}});
         }));
       };
@@ -2239,7 +2265,7 @@ window.NX_CONFIG = {
       var a=el('article','nx-card'),h=el('div','nx-head'),who=el('div');a.hidden=i>=5;a.dataset.id=r.id;
       who.appendChild(el('b','',r.name));who.appendChild(el('small','',day(r.created_at)));
       var st=el('span','nx-gold','★★★★★'.slice(0,r.rating));st.setAttribute('role','img');st.setAttribute('aria-label',r.rating+' out of 5 stars');who.appendChild(st);
-      h.appendChild(avatar(r.name));h.appendChild(who);a.appendChild(h);
+      h.appendChild(face(r.name,r.pic));h.appendChild(who);a.appendChild(h);
       var b=el('div','nx-body');b.appendChild(el('p','',r.body));
       a.appendChild(b);box.appendChild(a);
     });
@@ -2274,9 +2300,10 @@ window.NX_CONFIG = {
     host.appendChild(car);host.appendChild(nav);go(carAt);
   }
   $('nx-review').onsubmit=function(e){
-    e.preventDefault();var f=e.target,r=+f.elements.rating.value,name=f.elements.name.value.trim(),text=f.elements.body.value.trim();
-    if(!r||!name||!text)return toast('Choose a rating and fill in your name and review.');
-    busy(f,add('reviews',{name:name,rating:r,body:text}).then(function(){f.reset();toast('Thank you for your review!',true);return load();}));
+    e.preventDefault();var f=e.target,r=+f.elements.rating.value,text=f.elements.body.value.trim();
+    if(!r||!text)return toast('Choose a rating and write your review.');
+    var me=poster();if(!me)return;
+    busy(f,publish('reviews',{name:me.name,rating:r,body:text},me).then(function(){f.reset();toast('Thank you for your review!',true);return load();}));
   };
 
   /* welcome screen: shows each time the site opens, then a cursor drags it away from the right edge */
