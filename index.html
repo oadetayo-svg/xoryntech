@@ -2319,7 +2319,7 @@ window.NX_CONFIG = {
   function seen(){set('sessionStorage','nx-session',{role:'guest'});}
   function welcome(){
     var ring=dlg.querySelector('.nf-ring'),done=false;
-    try{if(localStorage.getItem('nx-welcomed')){seen();return;}localStorage.setItem('nx-welcomed','1');}catch(e){}
+    seen();return;
     function close(){if(done)return;done=true;seen();if(dlg.open)dlg.close();}
     dlg.addEventListener('close',function(){done=true;seen();});
     dlg.showModal();
@@ -3681,5 +3681,6 @@ footer{background:#1d1b1e!important;color:#fff!important}
 footer a,footer button{color:#fff!important}
 footer{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}
 </style>
+<style>@media(max-width:900px){.hero h1{width:100%!important;max-width:none!important;margin-left:auto!important;margin-right:auto!important;padding-left:0!important;padding-right:0!important;box-sizing:border-box;text-align:center!important}}</style>
 </body>
 </html>
